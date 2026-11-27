@@ -60,6 +60,8 @@ comparison. This is a validation result, not a new held-out test estimate.
 
 ## Synthetic-to-real evaluation
 
+**Correction in progress:** matched-ten-antenna real-data AP below is withdrawn pending a rerun with the corrected packed time/feed axis. Synthetic, weak-learning and runtime results are unaffected.
+
 The [publication study](notebooks/week_10/synthetic_baselines_runtime_sim2real.ipynb) compares a frozen injection-trained model against SK and
 bandpass baselines and measures inference runtime by GPU type. The same weights
 are evaluated on synthetic test masks and all 132 usable human-annotated real

@@ -1,5 +1,7 @@
 # Frozen-model comparison
 
+**Correction in progress:** matched-ten-antenna real-data AP below is withdrawn pending a rerun with the corrected packed time/feed axis. Synthetic, weak-learning and runtime results are unaffected.
+
 Review the executed [week 10 notebook](../../notebooks/week_10/synthetic_baselines_runtime_sim2real.ipynb). The tables and figures use one frozen checkpoint, SHA256 `67871ef79c446ec970521b56ce0dd6b5df771163d1b31fb5a07110b21be39f82`.
 
 The CNN has eight convolution layers, row/column feature pooling, and a local-power plus antenna-mean input. It was trained on feed B. Applying the same weights independently to A is cross-polarization transfer. Primary context averages 10 antennas, including the target; normalization uses each image/channel's median and IQR without labels.
