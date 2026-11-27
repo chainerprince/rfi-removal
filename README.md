@@ -81,3 +81,7 @@ Median FP32 model-forward runtime at batch size one is `23.56 ms` on P100,
 `13.17 ms` on V100, `9.70 ms` on L40S and `6.08 ms` on H200. These timings
 exclude loading, preprocessing and host/device transfer; consult the study for
 the measured tensor shape and protocol.
+
+## Follow-up experiments
+
+The [presentation outline](docs/presentation_outline.md) separates completed results from pending studies. The [context-controlled depth sweep](docs/context_depth_followup.md) adds two and four layers to the frozen eight-layer comparison, with validation-only selection before transfer evaluation. The [AI-label grid](docs/next_experiments.md) awaits the dataset; [heterogeneous weak teachers](docs/multimodel_followup.md) remain a lower-priority controlled follow-up.

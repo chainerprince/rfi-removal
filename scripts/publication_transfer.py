@@ -32,6 +32,8 @@ def main():
     p.add_argument('--device',default='cuda')
     p.add_argument('--preflight-only',action='store_true')
     p.add_argument('--include-real-all96',action='store_true')
+    p.add_argument('--context-depth',type=int,choices=[2,4,8],
+                   help='Explicit depth for the controlled contextual-depth follow-up; omitted preserves the original model.')
     a=p.parse_args()
     torch.set_num_threads(1);torch.backends.cudnn.benchmark=False
     torch.backends.cudnn.deterministic=True;torch.use_deterministic_algorithms(True)
@@ -48,7 +50,14 @@ def main():
     overlap=source_overlap(protocol,list(metadata.values()))
     availability=json.loads(a.antenna_availability.read_text()) if a.antenna_availability else {}
     # Always load/validate immutable checkpoint before an inference launch.
-    model,checkpoint=frozen_model(a.checkpoint,'cpu' if a.preflight_only else a.device,a.checkpoint_sha256)
+    factory_args={}
+    if a.context_depth is not None:
+        from cs163_rfi.context_depth import model as depth_model
+        factory_args['factory']=lambda:depth_model(a.context_depth)
+        config=torch.load(a.checkpoint,map_location='cpu',weights_only=False)['config']
+        if config.get('depth',8)!=a.context_depth:
+            raise ValueError('Requested depth differs from checkpoint configuration.')
+    model,checkpoint=frozen_model(a.checkpoint,'cpu' if a.preflight_only else a.device,a.checkpoint_sha256,**factory_args)
     preflight=dict(passed=True,checkpoint=checkpoint,real_snapshot=snapshot,
         manifest_sha256=sha256(a.manifest),source_overlap=overlap,
         context_policy='Deterministic10 including target; synthetic all10 retained good, real physical station subset.',
@@ -61,6 +70,10 @@ def main():
             cuda_matmul_allow_tf32=torch.backends.cuda.matmul.allow_tf32,
             cudnn_allow_tf32=torch.backends.cudnn.allow_tf32),
         source_metadata_sha256={str(Path(v)/'recording.json'):sha256(Path(v)/'recording.json') for v in folders})
+    if a.context_depth is not None:
+        from cs163_rfi import context_depth
+        preflight['requested_context_depth']=a.context_depth
+        preflight['implementation_sha256']['context_depth.py']=sha256(context_depth.__file__)
     for item in protocol['human']:
         if not (a.raw_root/(item['block']+'.raw.npy')).is_file():raise FileNotFoundError(item['block'])
         for name in ('power','mask'):

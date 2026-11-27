@@ -1,6 +1,6 @@
 # Larger-model weak/pseudo-label comparison
 
-Both three-round runs completed and passed verification: 28 trained stages, 56 checksum-verified checkpoint backups and five executed review-notebook code cells. Open the [executed notebook](../../executed_notebooks/weak_capacity_learning.ipynb), [round curves](round_comparison.png), [selected comparisons](selected_comparison.csv), or [all stage measurements](comparison.csv). The [protocol and implementation guide](../../notebooks/week_09/README.md) describes the fixed setup.
+Both three-round runs completed and passed verification: 28 trained stages, 56 checksum-verified checkpoint backups and five executed review-notebook code cells. Open the [review notebook](../../notebooks/week_09/weak_capacity_learning.ipynb), [round curves](round_comparison.png), [selected comparisons](selected_comparison.csv), or [all stage measurements](comparison.csv). The [protocol and implementation guide](../../notebooks/week_09/README.md) describes the fixed setup.
 
 ## Test pixel AP
 

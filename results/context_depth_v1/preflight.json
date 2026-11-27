@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "recipe_sha256": "7013b4f94f6c13c0089d67f417eed0cad4cccb477ea18cb3eec5a2fbbd0e37e8",
+  "gpu": "NVIDIA H200",
+  "source_sha256": "9cd80e8347461f3b4be74b35d2c0aa01da9cb73fccfc5a4d15d4789b0a2a73cf",
+  "native_shape": [
+    2,
+    4096,
+    384
+  ]
+}

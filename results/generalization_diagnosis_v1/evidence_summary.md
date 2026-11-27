@@ -1,10 +1,6 @@
 # Diagnosis evidence
 
-Data collection complete: True
-
-Pending: none
-
-This is a single-seed diagnostic. The goal remains active until the completed evidence and limitations are reviewed.
+This is a completed single-seed diagnostic; the comparisons below do not establish population-level causal effects.
 
 ## original_global_plain
 
