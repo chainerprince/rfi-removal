@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "fingerprint": "d20df0cc0298111fb908623fe22e8682c8984f7ca4680b6b27cfd7d03f9c664d",
+  "tests": 17,
+  "cache_files_checked": 749,
+  "native_blocks_checked": 3,
+  "input_shape": [
+    1,
+    4,
+    4096,
+    384
+  ],
+  "output_shape": [
+    1,
+    2,
+    4096,
+    384
+  ],
+  "gpu": "NVIDIA H200",
+  "torch": "2.6.0+cu126",
+  "cuda": "12.6",
+  "cudnn": 90501,
+  "native_training": [
+    {
+      "architecture": "cnn",
+      "parameters": 242053,
+      "initial_loss": 0.6281581521034241,
+      "final_loss": 0.6097588539123535,
+      "seconds_per_step": 0.04801142634823918,
+      "peak_bytes": 2812845056
+    },
+    {
+      "architecture": "unet",
+      "parameters": 253573,
+      "initial_loss": 0.7259270548820496,
+      "final_loss": 0.6866817474365234,
+      "seconds_per_step": 0.031212197802960872,
+      "peak_bytes": 2963978240
+    }
+  ]
+}

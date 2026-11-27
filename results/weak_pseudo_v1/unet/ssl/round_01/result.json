@@ -1,0 +1,29 @@
+{
+  "architecture": "unet",
+  "branch": "ssl",
+  "round": 1,
+  "best_epoch": 10,
+  "epochs": 10,
+  "validation_ap": 0.21458692043961405,
+  "fingerprint": "dc3f1296d35b1bee92b13eda957ac93f6de22a9b937078343827b39bae53d991",
+  "parent_sha256": "6cd402db27ddc272ae9ed2ab081302c19c64b164b7ced7091d58a3bc4662ac4f",
+  "checkpoint_sha256": "5120ad3e2798e21d69c1afb1efa293f3913787df7ae13be2767128c0da8e7878",
+  "optimizer_updates": 1000,
+  "updates_at_selected_checkpoint": 1000,
+  "steps_per_epoch": 100,
+  "pseudo_enabled": true,
+  "pseudo_weight": 0.25,
+  "stopping_reason": "fixed_epoch_budget",
+  "calibration": {
+    "positive_cut": 57607,
+    "negative_cut": 24,
+    "bins": 65536,
+    "validation_positive_precision": 0.8,
+    "validation_positive_support": 42680,
+    "requested_precision": 0.9,
+    "precision_target_used": 0.8,
+    "maximum_negative_false_negative_fraction": 0.05,
+    "evaluation_cut": 5619
+  },
+  "parameter_count": 33637
+}

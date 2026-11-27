@@ -1,0 +1,51 @@
+{
+  "checkpoint_sha256": "67871ef79c446ec970521b56ce0dd6b5df771163d1b31fb5a07110b21be39f82",
+  "input_sha256": "c3a05c7b043f1847fd46e7acc10bc0cd55aae43fa172e731a6f4e04bde3d1544",
+  "gpu": "Tesla P100-PCIE-16GB",
+  "device_memory_bytes": 17059545088,
+  "python": "3.12.9",
+  "torch": "2.6.0+cu126",
+  "cuda": "12.6",
+  "cudnn": 90501,
+  "drivers": [
+    "575.57.08"
+  ],
+  "batch_size": 1,
+  "input_shape": [
+    1,
+    2,
+    4096,
+    384
+  ],
+  "output_shape": [
+    1,
+    1,
+    4096,
+    384
+  ],
+  "parameters": 17345,
+  "precision": "FP32 weights/inputs; TF32 disabled; no AMP",
+  "cudnn_benchmark": false,
+  "deterministic_algorithms": true,
+  "timing": "CUDA events around forward only; synchronized each call; excludes loading, preprocessing, context formation and device transfer",
+  "unit": "one polarized 4096x384 image with local-power and antenna-mean feature channels",
+  "warmup": 20,
+  "latency": {
+    "samples": 100,
+    "mean_ms": 23.586794261932372,
+    "median_ms": 23.558079719543457,
+    "p95_ms": 23.679700660705567,
+    "std_ms": 0.053215567249504166,
+    "min_ms": 23.531391143798828,
+    "max_ms": 23.757568359375
+  },
+  "host_dispatch_and_sync_ms": 23.653778526932,
+  "peak_allocated_bytes": 531990016,
+  "logit_summary": {
+    "mean": -7.809622620121936,
+    "min": -23.798748016357422,
+    "max": 5.84178352355957
+  },
+  "slurm_job_id": "8713526",
+  "source_sha256": "10f769a6035b3535d7fda3392a6de0227126e1578f4a0bfa4de423d7e47be3ad"
+}

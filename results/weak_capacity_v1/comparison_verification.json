@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "identical_frozen_data": true,
+  "identical_nonpolicy_configuration": true,
+  "baseline_model_and_optimizer_tensors_identical": true,
+  "first_round_student_and_control_tensors_identical": true,
+  "first_round_pseudo_masks_identical": true,
+  "teacher_parent_rules_verified_per_run": true,
+  "metric": "pixel AP against filled human boxes (proxy)",
+  "one_training_seed": true
+}

@@ -1,0 +1,43 @@
+{
+  "config": {
+    "arm": "robust_antenna_only",
+    "seed": 163,
+    "robust_normalization": true,
+    "axial_pooling": false,
+    "retained_antenna_mean": true,
+    "antenna_counts": [
+      10
+    ],
+    "feed": "B",
+    "train_images": 2000,
+    "validation_images": 200,
+    "source_sha256": "767b5ed1a19a3d3fcb2206b23bd7ce6e8cee89419e66d7635ab4ad4e7da36c03",
+    "parent_source_sha256": "a28cb9be1e276a231b4d72e50a5def543ced6b986167b2fb88cd0ee62365f2bd",
+    "dataset_catalog_sha256": "b5674c72be49897b0ad16cc108423e37e26e7125efc5687ddedb8efdb558240a",
+    "epochs": 100,
+    "min_epochs": 20,
+    "patience": 10,
+    "min_delta": 0.001,
+    "learning_rate": 0.0003,
+    "loss": "Unweighted valid-pixel BCE",
+    "test_used": false,
+    "purpose": "Single-seed component controls: antenna only, axial only, parameter-matched strictly local control. Compare frozen robust_context arm.",
+    "normalization": "Per-image/feed median and IQR/1.3489795, linear power, scale floor one stored power unit; no labels or valid masks used",
+    "parameters": 16561
+  },
+  "best_epoch": 48,
+  "epochs_run": 49,
+  "train": {
+    "ap": 0.7349142605187557,
+    "bce": 0.0056356257398111715,
+    "positive_bce": 2.0872387691344447,
+    "background_bce": 0.0007161132479422863
+  },
+  "validation": {
+    "ap": 0.16613943949460774,
+    "bce": 0.011067866510148372,
+    "positive_bce": 6.059352213759623,
+    "background_bce": 0.0006364585454180706
+  },
+  "checkpoint_sha256": "807f84523e08180629df6893bd65acc68e5324515ec515b4a17502420028f86b"
+}

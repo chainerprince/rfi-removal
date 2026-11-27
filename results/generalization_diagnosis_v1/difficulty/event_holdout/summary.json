@@ -1,0 +1,95 @@
+{
+  "arm": "event_holdout",
+  "checkpoint_sha256": "bba1c9299add92a700e6349806ca451153114f8b45a2b0df02833674c283ce43",
+  "original_scores_reproduced": true,
+  "scores": {
+    "train": {
+      "ap": 0.5403653743531631,
+      "positive_pixels": 5245506,
+      "valid_pixels": 2298306260,
+      "family_ap": {
+        "carrier": 0.03327508398715475,
+        "pulse": 0.7642834957784725,
+        "mixed": 0.6325729003660092,
+        "radar": 0.31641569603937464,
+        "speck": 0.7087545679279398,
+        "burst": 0.7790057946687706,
+        "impulse": 0.9511605721407406,
+        "clean": null,
+        "switched_carrier": 0.8009248834297553
+      }
+    },
+    "validation": {
+      "ap": 0.03591375724858488,
+      "positive_pixels": 534977,
+      "valid_pixels": 310722540,
+      "family_ap": {
+        "mixed": 0.0505963869418666,
+        "pulse": 9.257743949142464e-05,
+        "switched_carrier": null,
+        "radar": 0.041931661427186656,
+        "clean": null,
+        "impulse": 0.1678775553387614,
+        "carrier": 0.009866501493664116
+      }
+    },
+    "familiar_holdout": {
+      "ap": 0.5513640621509712,
+      "positive_pixels": 2074587,
+      "valid_pixels": 806379400,
+      "family_ap": {
+        "mixed": 0.4093736326252757,
+        "radar": 0.2507341235518205,
+        "pulse": 0.9526462609925431,
+        "speck": 0.0001053252923151683,
+        "switched_carrier": 0.9582615665045688,
+        "burst": 0.4261624529469833,
+        "impulse": 0.7599291937300507,
+        "carrier": 0.05645363804442952,
+        "clean": null
+      }
+    },
+    "familiar_no_unseen_templates": {
+      "ap": 0.5531722764499871,
+      "positive_pixels": 2074542,
+      "valid_pixels": 760053660,
+      "family_ap": {
+        "mixed": 0.4107374653397248,
+        "radar": 0.2511257144881667,
+        "pulse": 0.9526462609925431,
+        "speck": 0.00023488672684992404,
+        "switched_carrier": 0.9582615665045688,
+        "burst": 0.4261624529469833,
+        "impulse": 0.7599291937300507,
+        "carrier": 0.05645363804442952,
+        "clean": null
+      }
+    }
+  },
+  "matched_cells": [
+    "mixed|1-10",
+    "pulse|>=10",
+    "mixed|>=10",
+    "pulse|1-10",
+    "switched_carrier|>=10",
+    "radar|>=10",
+    "clean|<0.1",
+    "impulse|1-10",
+    "carrier|<0.1"
+  ],
+  "familiar_match": {
+    "standardized_familiar_ap": 0.42957379038424914,
+    "matched_unseen_ap": 0.04506848722628788,
+    "validation_positive_coverage": 0.7779642863151126
+  },
+  "familiar_template_control": {
+    "standardized_familiar_ap": 0.4284851740564341,
+    "matched_unseen_ap": 0.04506848722628788,
+    "validation_positive_coverage": 0.7779642863151126
+  },
+  "validation_positive_coverage": 1.0,
+  "standardized_training_ap": 0.4954564461806754,
+  "matched_validation_ap": 0.03591375724858488,
+  "interpretation": "Post-hoc family/recording-strength and class-mixture standardization, not a new benchmark or causal proof. Within-bin morphology, occupancy and event differences remain.",
+  "test_used": false
+}

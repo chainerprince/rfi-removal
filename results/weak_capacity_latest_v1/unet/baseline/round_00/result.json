@@ -1,0 +1,29 @@
+{
+  "architecture": "unet",
+  "branch": "baseline",
+  "round": 0,
+  "best_epoch": 19,
+  "epochs": 29,
+  "validation_ap": 0.27271188112296174,
+  "fingerprint": "d20df0cc0298111fb908623fe22e8682c8984f7ca4680b6b27cfd7d03f9c664d",
+  "parent_sha256": null,
+  "checkpoint_sha256": "c346e363adba73f21875bbb8e28c97d9fbcee08fed7fb531880f6bd11c57224f",
+  "optimizer_updates": 2291,
+  "updates_at_selected_checkpoint": 1501,
+  "steps_per_epoch": 79,
+  "pseudo_enabled": false,
+  "pseudo_weight": 0,
+  "stopping_reason": "validation_plateau",
+  "calibration": {
+    "positive_cut": 30438,
+    "negative_cut": 432,
+    "bins": 65536,
+    "validation_positive_precision": 0.900148763466089,
+    "validation_positive_support": 90158,
+    "requested_precision": 0.9,
+    "precision_target_used": 0.9,
+    "maximum_negative_false_negative_fraction": 0.05,
+    "evaluation_cut": 30449
+  },
+  "parameter_count": 253573
+}

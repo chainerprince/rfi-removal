@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "fingerprint": "dc3f1296d35b1bee92b13eda957ac93f6de22a9b937078343827b39bae53d991",
+  "stages_verified": 10,
+  "cached_files_verified": 749,
+  "selection_sha256": "98db93da8c75139b7269da34b799d47ccd4cfd4a973d73474d1fae5aece3467c",
+  "independent_metric": "sklearn weighted average_precision_score over all occupied score bins",
+  "split_counts": {
+    "train": [
+      [
+        1545149,
+        56650819
+      ],
+      [
+        873687,
+        65186601
+      ]
+    ],
+    "val": [
+      [
+        267936,
+        15460704
+      ],
+      [
+        165443,
+        15563197
+      ]
+    ],
+    "test": [
+      [
+        374542,
+        29509874
+      ],
+      [
+        486690,
+        21533406
+      ]
+    ]
+  },
+  "test_used_for_selection": false
+}

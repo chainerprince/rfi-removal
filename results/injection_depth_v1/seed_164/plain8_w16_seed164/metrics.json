@@ -1,0 +1,17 @@
+{
+  "arm": "plain8_w16",
+  "seed": 164,
+  "ap": 0.035507954370373074,
+  "train_ap": 0.5098196691145459,
+  "precision": 0.06934567212189954,
+  "recall": 0.04319811879763055,
+  "fpr": 0.0009998724545896768,
+  "cut": 3984,
+  "parameters": 16417,
+  "best_epoch": 57,
+  "epochs_run": 59,
+  "plateau_reached": true,
+  "seconds": 5644.661605410278,
+  "checkpoint_sha256": "e49e57ddd3da654b053c148db9083a84d2d0449b317a49e67068633c57211de0",
+  "fingerprint": "f620efe947aadbd20f319b3cf4d2dd8c2f7154c38fbb78b9818aa7308f1a37ae"
+}

@@ -2,7 +2,6 @@
 
 A quick guide to how this repo is organized and how to get set up.
 For background on the project and the dataset, see the [README](README.md).
-If you use an AI coding assistant, point it at [SKILLS.md](SKILLS.md).
 
 ## Setup (once)
 
@@ -77,7 +76,7 @@ Inside the repo:
 |---|---|
 | `src/cs163_rfi/` | Our Python code: loading data, simulating RFI, flagging, metrics, plots, paths |
 | `vendor/dsa110/` | Code copied from the DSA-110 telescope project. Don't edit it. |
-| `notebooks/` | Weekly experiments: `week_01/`, `week_02/`, `week_03/`; originals in `archive/` |
+| `notebooks/` | Weekly experiments in numbered folders; originals in `archive/` |
 | `slurm/` | Scripts that run the notebooks as jobs on the HPC |
 | `results/` | Outputs we keep: metrics (CSV/JSON) and plots |
 | `assets/` | Images used in the notebooks |
@@ -121,3 +120,16 @@ every commit to make sure.
 
 Pull before you start working. Make your changes on a branch and open a pull
 request into `master`.
+
+## Experiment conventions
+
+Use the installed `cs163_rfi` package and configure paths in `.env`; avoid
+notebook-specific import paths. Keep shared datasets and `vendor/dsa110/` unchanged.
+Select checkpoints and decision thresholds using validation data, and record the
+selection before test evaluation. Preserve the split manifest, normalization,
+model configuration and metric definition alongside each reported result.
+
+For human annotations, filled bounding boxes are coarse supervision rather than
+exact pixel masks. Report those results separately from injected pixel labels.
+Operational backups, annotation databases and temporary monitoring files stay
+outside the published experiment results.

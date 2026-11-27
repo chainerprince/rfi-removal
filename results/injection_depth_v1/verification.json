@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "fingerprint": "f620efe947aadbd20f319b3cf4d2dd8c2f7154c38fbb78b9818aa7308f1a37ae",
+  "trials_verified": 9,
+  "test_evaluated": false,
+  "all_plateau_reached": true,
+  "source_array_inventory_sha256": "d7d4a8bf3df61a2994adb777b5a0265686f91ba7fc9ebc1edcb637827ac6718d"
+}

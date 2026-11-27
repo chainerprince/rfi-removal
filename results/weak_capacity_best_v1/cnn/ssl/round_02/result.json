@@ -1,0 +1,29 @@
+{
+  "architecture": "cnn",
+  "branch": "ssl",
+  "round": 2,
+  "best_epoch": 9,
+  "epochs": 10,
+  "validation_ap": 0.357772643020251,
+  "fingerprint": "29043697ba38680531e401dec945453b7e76a0a236a7f5b60d84dd2db6029b2a",
+  "parent_sha256": "88356584f51d37849236b55ec8670346754311fcfca3d1f362eaa12151d05874",
+  "checkpoint_sha256": "dcee852459505235c17cc9bef33f98737d1c10f0c0ad8443514f7ed1c106ce18",
+  "optimizer_updates": 2000,
+  "updates_at_selected_checkpoint": 1800,
+  "steps_per_epoch": 200,
+  "pseudo_enabled": true,
+  "pseudo_weight": 0.25,
+  "stopping_reason": "fixed_epoch_budget",
+  "calibration": {
+    "positive_cut": 60670,
+    "negative_cut": 82,
+    "bins": 65536,
+    "validation_positive_precision": 0.8000103336031552,
+    "validation_positive_support": 92902,
+    "requested_precision": 0.9,
+    "precision_target_used": 0.8,
+    "maximum_negative_false_negative_fraction": 0.05,
+    "evaluation_cut": 33033
+  },
+  "parameter_count": 242053
+}

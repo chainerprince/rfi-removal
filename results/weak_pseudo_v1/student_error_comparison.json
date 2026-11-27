@@ -1,0 +1,134 @@
+{
+  "split": "validation only",
+  "label_type": "filled human box proxy",
+  "comparison": [
+    {
+      "architecture": "cnn",
+      "round": 1,
+      "cut": 5949,
+      "threshold_policy": "same frozen baseline-validation F1 cutoff for both models",
+      "baseline": {
+        "ap": 0.22689556890647344,
+        "tp": 103750,
+        "fp": 210338,
+        "fn": 329629,
+        "tn": 30813563,
+        "precision": 0.33032143857772345,
+        "recall": 0.23939784807293385,
+        "f1": 0.27760422868166756,
+        "fpr": 0.006779869494813047
+      },
+      "student": {
+        "ap": 0.1899008664623818,
+        "tp": 117432,
+        "fp": 271906,
+        "fn": 315947,
+        "tn": 30751995,
+        "precision": 0.3016196723669408,
+        "recall": 0.27096836717976647,
+        "f1": 0.28547361972585955,
+        "fpr": 0.008764403934888781
+      },
+      "added_fp": 81839,
+      "added_fn": 2306,
+      "resolved_fp": 20271,
+      "resolved_fn": 15988
+    },
+    {
+      "architecture": "cnn",
+      "round": 2,
+      "cut": 5949,
+      "threshold_policy": "same frozen baseline-validation F1 cutoff for both models",
+      "baseline": {
+        "ap": 0.22689556890647344,
+        "tp": 103750,
+        "fp": 210338,
+        "fn": 329629,
+        "tn": 30813563,
+        "precision": 0.33032143857772345,
+        "recall": 0.23939784807293385,
+        "f1": 0.27760422868166756,
+        "fpr": 0.006779869494813047
+      },
+      "student": {
+        "ap": 0.22238056241049897,
+        "tp": 132743,
+        "fp": 435168,
+        "fn": 300636,
+        "tn": 30588733,
+        "precision": 0.23373908939957141,
+        "recall": 0.30629772093248636,
+        "f1": 0.26514396428607095,
+        "fpr": 0.014026862708206812
+      },
+      "added_fp": 224849,
+      "added_fn": 0,
+      "resolved_fp": 19,
+      "resolved_fn": 28993
+    },
+    {
+      "architecture": "unet",
+      "round": 1,
+      "cut": 12657,
+      "threshold_policy": "same frozen baseline-validation F1 cutoff for both models",
+      "baseline": {
+        "ap": 0.28107995540606345,
+        "tp": 84978,
+        "fp": 8221,
+        "fn": 348401,
+        "tn": 31015680,
+        "precision": 0.9117908990439811,
+        "recall": 0.19608241285341468,
+        "f1": 0.32275560315850643,
+        "fpr": 0.00026498924168176014
+      },
+      "student": {
+        "ap": 0.21458692043961405,
+        "tp": 113406,
+        "fp": 277498,
+        "fn": 319973,
+        "tn": 30746403,
+        "precision": 0.2901121502977713,
+        "recall": 0.2616785769499676,
+        "f1": 0.2751627778323707,
+        "fpr": 0.008944652060358238
+      },
+      "added_fp": 269277,
+      "added_fn": 0,
+      "resolved_fp": 0,
+      "resolved_fn": 28428
+    },
+    {
+      "architecture": "unet",
+      "round": 2,
+      "cut": 12657,
+      "threshold_policy": "same frozen baseline-validation F1 cutoff for both models",
+      "baseline": {
+        "ap": 0.28107995540606345,
+        "tp": 84978,
+        "fp": 8221,
+        "fn": 348401,
+        "tn": 31015680,
+        "precision": 0.9117908990439811,
+        "recall": 0.19608241285341468,
+        "f1": 0.32275560315850643,
+        "fpr": 0.00026498924168176014
+      },
+      "student": {
+        "ap": 0.2222563218079067,
+        "tp": 105448,
+        "fp": 266342,
+        "fn": 327931,
+        "tn": 30757559,
+        "precision": 0.2836224750531214,
+        "recall": 0.24331589670934678,
+        "f1": 0.26192762016421395,
+        "fpr": 0.00858505833937518
+      },
+      "added_fp": 258158,
+      "added_fn": 0,
+      "resolved_fp": 37,
+      "resolved_fn": 20470
+    }
+  ]
+}

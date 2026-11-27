@@ -1,0 +1,9 @@
+{
+  "original_controller_sha256": "9d926db40429973ffa6c96f06db2f6f4bec2f640f6cf86bbd07a79fd62e94b0b",
+  "corrected_controller_sha256": "f7b0adff16f72d615d25938e01010bc61e3f721c70529469afced52fe7cac887",
+  "nonreporting_ast_identical": true,
+  "evaluation_metadata_only_correction": true,
+  "reason": "Fix undefined config in evaluation completion metadata; no changes to training, inference, metrics, teacher rules or selection.",
+  "original_source_snapshot": "capacity-controller-original.py in private experiment home",
+  "frozen_recipe_fingerprint": "d20df0cc0298111fb908623fe22e8682c8984f7ca4680b6b27cfd7d03f9c664d"
+}

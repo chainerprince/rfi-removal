@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "original_inputs_match_exactly": true,
+  "source_sha256": "767b5ed1a19a3d3fcb2206b23bd7ce6e8cee89419e66d7635ab4ad4e7da36c03",
+  "checks": [
+    {
+      "arm": "robust_antenna_only",
+      "input_shape": [
+        1,
+        2,
+        4096,
+        384
+      ],
+      "losses": [
+        0.5863958597183228,
+        0.5849882960319519,
+        0.5835950970649719
+      ]
+    },
+    {
+      "arm": "robust_axial_only",
+      "input_shape": [
+        1,
+        1,
+        4096,
+        384
+      ],
+      "losses": [
+        0.7071981430053711,
+        0.7060216069221497,
+        0.7048642635345459
+      ]
+    },
+    {
+      "arm": "robust_local_capacity",
+      "input_shape": [
+        1,
+        2,
+        4096,
+        384
+      ],
+      "losses": [
+        0.7386906743049622,
+        0.7377092242240906,
+        0.7367194294929504
+      ]
+    }
+  ],
+  "gpu": "NVIDIA H200",
+  "normalization_label_free": true,
+  "test_used": false
+}

@@ -1,0 +1,177 @@
+{
+  "fingerprint": "29043697ba38680531e401dec945453b7e76a0a236a7f5b60d84dd2db6029b2a",
+  "records": [
+    {
+      "architecture": "cnn",
+      "branch": "baseline",
+      "round": 0,
+      "relative": "cnn/baseline/round_00",
+      "checkpoint_sha256": "88356584f51d37849236b55ec8670346754311fcfca3d1f362eaa12151d05874",
+      "validation_ap": 0.3717404455819785
+    },
+    {
+      "architecture": "unet",
+      "branch": "baseline",
+      "round": 0,
+      "relative": "unet/baseline/round_00",
+      "checkpoint_sha256": "39b55c344add6ffd095f6c027cd001aee419b57341c49c9e014cea63547ca044",
+      "validation_ap": 0.27271188112296174
+    },
+    {
+      "architecture": "cnn",
+      "branch": "ssl",
+      "round": 1,
+      "relative": "cnn/ssl/round_01",
+      "checkpoint_sha256": "de037f39190ddd15960b75f6efddeb1cdc2fff0e1f92eb51eecd4b30b4e57a5c",
+      "validation_ap": 0.3649215357038256
+    },
+    {
+      "architecture": "cnn",
+      "branch": "control",
+      "round": 1,
+      "relative": "cnn/control/round_01",
+      "checkpoint_sha256": "d94db7f4ab6f89b8457cbaa74b63e93440c835cf21a0a29617d9cbce23a536c8",
+      "validation_ap": 0.38452978116960923
+    },
+    {
+      "architecture": "unet",
+      "branch": "ssl",
+      "round": 1,
+      "relative": "unet/ssl/round_01",
+      "checkpoint_sha256": "4a1eb6b5714123de5c67ebeb0804821ae8b152c5e5790494a860e8907b9b3c7d",
+      "validation_ap": 0.2812630988489726
+    },
+    {
+      "architecture": "unet",
+      "branch": "control",
+      "round": 1,
+      "relative": "unet/control/round_01",
+      "checkpoint_sha256": "04ea74d48053e345ffbaf874054c9affc7fd067ff73784792a3fa99e8c25e37d",
+      "validation_ap": 0.2578660998997881
+    },
+    {
+      "architecture": "cnn",
+      "branch": "ssl",
+      "round": 2,
+      "relative": "cnn/ssl/round_02",
+      "checkpoint_sha256": "dcee852459505235c17cc9bef33f98737d1c10f0c0ad8443514f7ed1c106ce18",
+      "validation_ap": 0.357772643020251
+    },
+    {
+      "architecture": "cnn",
+      "branch": "control",
+      "round": 2,
+      "relative": "cnn/control/round_02",
+      "checkpoint_sha256": "30cb215a3a2f42ef10f8bf2a7122b1800aa933364d278c6785c085e2573866a0",
+      "validation_ap": 0.3492492807032819
+    },
+    {
+      "architecture": "unet",
+      "branch": "ssl",
+      "round": 2,
+      "relative": "unet/ssl/round_02",
+      "checkpoint_sha256": "b9e00ae152a7de4fdf13fafaa86d53dda3af5825da0a09b6b8f53cfececc7ee8",
+      "validation_ap": 0.28793877963884174
+    },
+    {
+      "architecture": "unet",
+      "branch": "control",
+      "round": 2,
+      "relative": "unet/control/round_02",
+      "checkpoint_sha256": "6241ac211e41b09b08319713980e40efdf4b7567637714f43dfe9899b7d37178",
+      "validation_ap": 0.3282565174256099
+    },
+    {
+      "architecture": "cnn",
+      "branch": "ssl",
+      "round": 3,
+      "relative": "cnn/ssl/round_03",
+      "checkpoint_sha256": "18c8f1965534eb966d9090e4575bfabf429fa379c5386072e6dbcbfd3a5eb18c",
+      "validation_ap": 0.379645194788287
+    },
+    {
+      "architecture": "cnn",
+      "branch": "control",
+      "round": 3,
+      "relative": "cnn/control/round_03",
+      "checkpoint_sha256": "4bea7f7b1308b734d9cf19d32e8ce7cc5bcc4b77536ed13f22f59abbee06cc4e",
+      "validation_ap": 0.3793829721015146
+    },
+    {
+      "architecture": "unet",
+      "branch": "ssl",
+      "round": 3,
+      "relative": "unet/ssl/round_03",
+      "checkpoint_sha256": "fa6474ddb90316ab780099b85ad59dca963335ac0ecbf1b0c577c9c2c7825b70",
+      "validation_ap": 0.3709555343348838
+    },
+    {
+      "architecture": "unet",
+      "branch": "control",
+      "round": 3,
+      "relative": "unet/control/round_03",
+      "checkpoint_sha256": "4c8402c43fd7910a9c52e3a704377492a27bb6797d3d693b835b7123d49bfd7b",
+      "validation_ap": 0.33473064355721915
+    }
+  ],
+  "teachers": {
+    "cnn": {
+      "architecture": "cnn",
+      "branch": "ssl",
+      "round": 3,
+      "relative": "cnn/ssl/round_03",
+      "checkpoint_sha256": "18c8f1965534eb966d9090e4575bfabf429fa379c5386072e6dbcbfd3a5eb18c",
+      "validation_ap": 0.379645194788287
+    },
+    "unet": {
+      "architecture": "unet",
+      "branch": "ssl",
+      "round": 3,
+      "relative": "unet/ssl/round_03",
+      "checkpoint_sha256": "fa6474ddb90316ab780099b85ad59dca963335ac0ecbf1b0c577c9c2c7825b70",
+      "validation_ap": 0.3709555343348838
+    }
+  },
+  "human_controls": {
+    "cnn": {
+      "architecture": "cnn",
+      "branch": "control",
+      "round": 1,
+      "relative": "cnn/control/round_01",
+      "checkpoint_sha256": "d94db7f4ab6f89b8457cbaa74b63e93440c835cf21a0a29617d9cbce23a536c8",
+      "validation_ap": 0.38452978116960923
+    },
+    "unet": {
+      "architecture": "unet",
+      "branch": "control",
+      "round": 3,
+      "relative": "unet/control/round_03",
+      "checkpoint_sha256": "4c8402c43fd7910a9c52e3a704377492a27bb6797d3d693b835b7123d49bfd7b",
+      "validation_ap": 0.33473064355721915
+    }
+  },
+  "trajectory": [
+    {
+      "round": 1,
+      "teacher_pair_validation_ap": 0.32650177221547555,
+      "consecutive_nonimproving_rounds": 0,
+      "pseudo_training_enabled": true
+    },
+    {
+      "round": 2,
+      "teacher_pair_validation_ap": 0.3298396126104101,
+      "consecutive_nonimproving_rounds": 0,
+      "pseudo_training_enabled": true
+    },
+    {
+      "round": 3,
+      "teacher_pair_validation_ap": 0.37530036456158544,
+      "consecutive_nonimproving_rounds": 0,
+      "pseudo_training_enabled": true
+    }
+  ],
+  "rounds_completed": 3,
+  "stop_reason": "predeclared_round_budget",
+  "test_used_for_selection": false,
+  "teacher_policy": "best_teacher"
+}

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "settings": {
+    "POL": 0,
+    "ANTENNAS": null,
+    "GENERATE_DATASET": false,
+    "SEEDS": [
+      163,
+      164,
+      165
+    ],
+    "ARMS": [
+      {
+        "name": "plain2_w16",
+        "kind": "plain",
+        "depth": 2,
+        "width": 16
+      },
+      {
+        "name": "plain4_w16",
+        "kind": "plain",
+        "depth": 4,
+        "width": 16
+      },
+      {
+        "name": "plain8_w16",
+        "kind": "plain",
+        "depth": 8,
+        "width": 16
+      }
+    ],
+    "MAX_EPOCHS": 100,
+    "MIN_EPOCHS": 20,
+    "PATIENCE": 10,
+    "MIN_AP_IMPROVEMENT": 0.001,
+    "LR": 0.0003,
+    "TARGET_FPR": 0.001
+  },
+  "provided_notebook_sha256": "48e7e2eb310a18198d107c724b7cd9660907f244873817b55f59aa59f26f29a3",
+  "implementation_sha256": "c51f0612b0c0d2782a00c119b16def28f902079554e06757e5691af162b7c8ec",
+  "controller_sha256": "9c7788861fe349289ca0b34d52b9c1b9707794bcaa4e116a24a762386a3b8b92",
+  "dataset_catalog_sha256": "b5674c72be49897b0ad16cc108423e37e26e7125efc5687ddedb8efdb558240a",
+  "protocol": "Exact supplied training/loss/selection; installed-kit adapter only; test disabled",
+  "kit_sources_sha256": {
+    "__init__.py": "3a40e088f535159ec709ed268e7d829e24e65d235873d2c42742f21011da389b",
+    "archive.py": "d0b2cf466a69409b43b65e53e3de9ba0af0e7dcccdd91697e60905bb50f0fde9",
+    "array.py": "8437f9ce9a1da3918f231643b55e885ad69b07694392435638728b7542196cf5",
+    "baselines.py": "045dc324eca20d7a4bb27f85f1c3cc74a4de025781d0a61f965d37cf9216eb4d",
+    "catalog.py": "3760a2b09cdf0f9bd81fcc93922acbf2b4dcc062f690c965f765731786e3f691",
+    "census.py": "1e4708e8ee56906cd501d3b01fff96ad77d0b78aa0efd40fc1a18687f8d2d487",
+    "data.py": "1819e5686464cebd312dcfd9d6e0f9e50bf756d3b67928cffb50d6edac04543d",
+    "domains.py": "3da6185da269a9978d0cc8e074f5357ae169251d5e531a1b0e3a4f8be5af6a12",
+    "flagging.py": "6278b0917df8068b506611cdcdc7e90ba3ccff0eb63f7a7467d2b235c5463433",
+    "generators.py": "19057ee621c600deac23d2b2a726089ba2d4c725f8dccf199f51c620ace68024",
+    "injection.py": "18265660aab10d6a35a1801d56d545711053066024a5d1221c6901917b8f2fff",
+    "make_dataset.py": "d53471ee309135a1109086d50f19026e9174af1e8141909e3b22b53e480cb86b",
+    "metrics.py": "91c44d2410aec8fb13c5248cddfd3b5dff8b2f9beca5a914923bb50d72b21049",
+    "plots.py": "dadc7d8d47cc5e69a4d37d78ad5d7bb573e30c3e0ae63c7812d5c300bc083ac3",
+    "plotting.py": "cc4270c402f072ac7694e240bfc3a27fcd072f2c841e5c34027bada32be75bdd",
+    "quantized.py": "c48673e54b962c014321324a45724670212398e9532f88bfaca6ad723f87e67a"
+  },
+  "fingerprint": "f620efe947aadbd20f319b3cf4d2dd8c2f7154c38fbb78b9818aa7308f1a37ae"
+}

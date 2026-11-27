@@ -1,0 +1,32 @@
+{
+  "local_power": {
+    "family_and_class_standardized_training_ap": 0.022662725098913632,
+    "matched_validation_ap": 0.0036430759703925753,
+    "positive_coverage": 1.0
+  },
+  "antenna_mean": {
+    "family_and_class_standardized_training_ap": 0.17810439873607203,
+    "matched_validation_ap": 0.012965933813541879,
+    "positive_coverage": 1.0
+  },
+  "train_positive_family_fractions": {
+    "carrier": 0.1745813885151459,
+    "pulse": 0.006149102204029375,
+    "mixed": 0.47661730527194124,
+    "radar": 0.03295873426744715,
+    "speck": 1.3797638909778878e-05,
+    "burst": 0.015261418126791559,
+    "impulse": 0.2537193175004744,
+    "clean": 0.0,
+    "switched_carrier": 0.04069893647526063
+  },
+  "validation_positive_family_fractions": {
+    "mixed": 0.748849015939003,
+    "pulse": 2.9907827813158323e-05,
+    "switched_carrier": 0.0,
+    "radar": 0.02194486865790492,
+    "clean": 0.0,
+    "impulse": 0.00714049389039155,
+    "carrier": 0.2220357136848874
+  }
+}

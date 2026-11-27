@@ -1,0 +1,9 @@
+{
+  "familiar_holdout_recordings": {
+    "modeled_or_clean_no_source_event": 4,
+    "all_template_events_seen_in_training": 45,
+    "some_template_events_unseen_in_training": 3
+  },
+  "training_template_events": 41,
+  "purpose": "Distinguish familiar background events from familiar injected RFI template events; no test data"
+}

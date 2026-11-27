@@ -1,0 +1,29 @@
+{
+  "architecture": "cnn",
+  "branch": "control",
+  "round": 3,
+  "best_epoch": 9,
+  "epochs": 10,
+  "validation_ap": 0.3793829721015146,
+  "fingerprint": "29043697ba38680531e401dec945453b7e76a0a236a7f5b60d84dd2db6029b2a",
+  "parent_sha256": "d94db7f4ab6f89b8457cbaa74b63e93440c835cf21a0a29617d9cbce23a536c8",
+  "checkpoint_sha256": "4bea7f7b1308b734d9cf19d32e8ce7cc5bcc4b77536ed13f22f59abbee06cc4e",
+  "optimizer_updates": 3000,
+  "updates_at_selected_checkpoint": 2700,
+  "steps_per_epoch": 300,
+  "pseudo_enabled": false,
+  "pseudo_weight": 0,
+  "stopping_reason": "fixed_epoch_budget",
+  "calibration": {
+    "positive_cut": 33940,
+    "negative_cut": 68,
+    "bins": 65536,
+    "validation_positive_precision": 0.8000303978113575,
+    "validation_positive_support": 100011,
+    "requested_precision": 0.9,
+    "precision_target_used": 0.8,
+    "maximum_negative_false_negative_fraction": 0.05,
+    "evaluation_cut": 23642
+  },
+  "parameter_count": 242053
+}

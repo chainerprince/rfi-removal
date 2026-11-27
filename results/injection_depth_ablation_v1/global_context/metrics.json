@@ -1,0 +1,42 @@
+{
+  "config": {
+    "arm": "global_context",
+    "seed": 163,
+    "robust_normalization": false,
+    "axial_pooling": true,
+    "retained_antenna_mean": true,
+    "antenna_counts": [
+      10
+    ],
+    "feed": "B",
+    "train_images": 2000,
+    "validation_images": 200,
+    "source_sha256": "a28cb9be1e276a231b4d72e50a5def543ced6b986167b2fb88cd0ee62365f2bd",
+    "dataset_catalog_sha256": "b5674c72be49897b0ad16cc108423e37e26e7125efc5687ddedb8efdb558240a",
+    "epochs": 100,
+    "min_epochs": 20,
+    "patience": 10,
+    "min_delta": 0.001,
+    "learning_rate": 0.0003,
+    "loss": "Unweighted valid-pixel BCE",
+    "test_used": false,
+    "purpose": "Single-seed 2x2 diagnostic; global/plain comparator is frozen original plain8 seed163; no population-level causal claim",
+    "normalization": "Per-image/feed median and IQR/1.3489795, linear power, scale floor one stored power unit; no labels or valid masks used",
+    "parameters": 17345
+  },
+  "best_epoch": 35,
+  "epochs_run": 45,
+  "train": {
+    "ap": 0.9242885424333981,
+    "bce": 0.0026152384414771545,
+    "positive_bce": 0.9832109636173411,
+    "background_bce": 0.00029776840172263645
+  },
+  "validation": {
+    "ap": 0.5097350307024002,
+    "bce": 0.008043469437462083,
+    "positive_bce": 4.558581126936169,
+    "background_bce": 0.00019520833746535123
+  },
+  "checkpoint_sha256": "970a9e8ab1254006956cbb04068b213dd00941a1cf4f4f9d9b93c632a36c77f9"
+}

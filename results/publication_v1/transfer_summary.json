@@ -1,0 +1,182 @@
+{
+  "synthetic_validation": {
+    "per_feed": {
+      "B": {
+        "pixel_ap": 0.6290860336180684,
+        "positive_pixels": 534977,
+        "negative_pixels": 310187563,
+        "prevalence": 0.0017217193191070078
+      },
+      "A": {
+        "pixel_ap": 0.5919999506768646,
+        "positive_pixels": 668256,
+        "negative_pixels": 310054284,
+        "prevalence": 0.002150651832338909
+      }
+    },
+    "pooled": {
+      "pixel_ap": 0.5917994448202336,
+      "positive_pixels": 1203233,
+      "negative_pixels": 620241847,
+      "prevalence": 0.0019361855757229584
+    },
+    "training_feed": "B",
+    "A_interpretation": "B-trained to A transfer",
+    "image_counts": {
+      "B": 200,
+      "A": 200,
+      "pooled": 400
+    }
+  },
+  "synthetic_test": {
+    "per_feed": {
+      "B": {
+        "pixel_ap": 0.7999148516660055,
+        "positive_pixels": 1087134,
+        "negative_pixels": 309922026,
+        "prevalence": 0.003495504762624998
+      },
+      "A": {
+        "pixel_ap": 0.7200876868204127,
+        "positive_pixels": 1088542,
+        "negative_pixels": 309920618,
+        "prevalence": 0.003500031960473447
+      }
+    },
+    "pooled": {
+      "pixel_ap": 0.7598326109991389,
+      "positive_pixels": 2175676,
+      "negative_pixels": 619842644,
+      "prevalence": 0.0034977683615492225
+    },
+    "training_feed": "B",
+    "A_interpretation": "B-trained to A transfer",
+    "image_counts": {
+      "B": 200,
+      "A": 200,
+      "pooled": 400
+    }
+  },
+  "real_external": {
+    "cohort": "all_human",
+    "training_feed": "B",
+    "per_feed": {
+      "B": {
+        "pixel_ap": 0.5138065795443931,
+        "positive_pixels": 2187627,
+        "negative_pixels": 101621397,
+        "prevalence": 0.02107357256340258
+      },
+      "A": {
+        "pixel_ap": 0.27933962926573785,
+        "positive_pixels": 1525820,
+        "negative_pixels": 102283204,
+        "prevalence": 0.014698336822818023
+      }
+    },
+    "pooled": {
+      "pixel_ap": 0.4097307250511795,
+      "positive_pixels": 3713447,
+      "negative_pixels": 203904601,
+      "prevalence": 0.0178859546931103
+    },
+    "source_strata": {
+      "source_event_seen": {
+        "pixel_ap": 0.438746476949201,
+        "positive_pixels": 2160503,
+        "negative_pixels": 133105801,
+        "prevalence": 0.015972218772237614
+      },
+      "source_event_unseen": {
+        "pixel_ap": 0.3822985243199853,
+        "positive_pixels": 1552944,
+        "negative_pixels": 70798800,
+        "prevalence": 0.021463808806046196
+      }
+    },
+    "A_interpretation": "Cross-polarization transfer from a B-trained shared detector.",
+    "label_caveat": "AP against filled human bounding boxes is a coarse-label proxy, not injected pixel truth.",
+    "image_counts": {
+      "B": 66,
+      "A": 66,
+      "pooled": 132
+    }
+  },
+  "real_external_all96_secondary": {
+    "cohort": "all_human",
+    "training_feed": "B",
+    "per_feed": {
+      "B": {
+        "pixel_ap": 0.40245841408691774,
+        "positive_pixels": 2187627,
+        "negative_pixels": 101621397,
+        "prevalence": 0.02107357256340258
+      },
+      "A": {
+        "pixel_ap": 0.17231132159926804,
+        "positive_pixels": 1525820,
+        "negative_pixels": 102283204,
+        "prevalence": 0.014698336822818023
+      }
+    },
+    "pooled": {
+      "pixel_ap": 0.2877911488357469,
+      "positive_pixels": 3713447,
+      "negative_pixels": 203904601,
+      "prevalence": 0.0178859546931103
+    },
+    "source_strata": {},
+    "A_interpretation": "Cross-polarization transfer from a B-trained shared detector.",
+    "label_caveat": "AP against filled human bounding boxes is a coarse-label proxy, not injected pixel truth.",
+    "image_counts": {
+      "B": 66,
+      "A": 66,
+      "pooled": 132
+    }
+  },
+  "verification": {
+    "passed": true,
+    "checkpoint_sha256": "67871ef79c446ec970521b56ce0dd6b5df771163d1b31fb5a07110b21be39f82",
+    "preflight_sha256": "bb85152188c7a9042846d6cb3db8d5a4a40b5169d72f5b0813f2940e4fe69cc2",
+    "synthetic_sha256": "52b96bcf4a4b24bcd9d7ea2a96f444a542d1d58e889c26eac2df2cea73513938",
+    "real_sha256": "6b285d57cad098605a1f5dec20aa6b7fa9a1b68e87c773a0ad170233894f9c75"
+  },
+  "cohort": {
+    "protocol_sha256": "4c270bb343c6d220404f6d5e439e3d8ac0d36d7d820fc420e82f20d4871bfb5a",
+    "paired_inputs": 132,
+    "historical_split_counts": {
+      "train": 79,
+      "val": 20,
+      "test": 33
+    },
+    "labelled_feed_counts": {
+      "0": 66,
+      "1": 66
+    },
+    "historical_split_feed_counts": {
+      "train": {
+        "B": 37,
+        "A": 42
+      },
+      "val": {
+        "B": 10,
+        "A": 10
+      },
+      "test": {
+        "B": 19,
+        "A": 14
+      }
+    },
+    "warning": "All-human external cohort is not the historical held-out test split."
+  },
+  "source_overlap": {
+    "training_background_blocks": 122,
+    "training_source_events": 73,
+    "block_overlapping_inputs": 0,
+    "event_overlapping_inputs": 86,
+    "overlapping_inputs": 86,
+    "limitation": "Identity matching only; absent event metadata cannot establish source isolation."
+  },
+  "context_policy": "Deterministic10 including target; synthetic all10 retained good, real physical station subset.",
+  "real_antenna_quality": "No quality catalog; all96 eligible, goodness unverified."
+}

@@ -35,3 +35,18 @@ DATA_DIR = Path(_setting("RFI_DATA_DIR")).expanduser()
 CHECKPOINTS_ROOT = Path(_setting("RFI_CHECKPOINTS_ROOT")).expanduser()
 CHECKPOINT_DIR = CHECKPOINTS_ROOT / NAME  # your .pt files; mirrors the layout of results/
 RESULTS_DIR = REPO_ROOT / "results"  # metrics and plots, committed to git
+
+
+def _optional_path(key):
+    value = os.environ.get(key) or _ENV.get(key)
+    return Path(value).expanduser() if value else None
+
+
+UNLABELLED_DIR = _optional_path("RFI_UNLABELLED_DIR")
+ANNOTATIONS_DIR = _optional_path("RFI_ANNOTATIONS_DIR")
+ANNOTATIONS_BACKUP_DIR = _optional_path("RFI_ANNOTATIONS_BACKUP_DIR")
+
+INJECTION_DATA_DIR = _optional_path("RFI_INJECTION_DATA_DIR")
+REAL_BACKGROUNDS_DIR = _optional_path("RFI_REAL_BACKGROUNDS_DIR")
+INJECTION_DEMO_DIR = _optional_path("RFI_INJECTION_DEMO_DIR")
+WEAK_DATA_DIR = _optional_path("RFI_WEAK_DATA_DIR")
