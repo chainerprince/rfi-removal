@@ -45,3 +45,11 @@ python scripts/publication_transfer.py \
 Use a new output directory; existing results are preserved. Add `--preflight-only` for CPU provenance checks. The full run verifies frozen validation B AP before interpreting transfer, checks raw/cached local power alignment, and saves compact histograms outside the repository. Baseline regeneration uses `scripts/publication_baselines.py`; GPU timing uses `src/cs163_rfi/inference_benchmark.py`. Their `--help` output lists required native-source inputs.
 
 `transfer_summary.json` contains aggregate metrics and original completion fingerprints without private paths or frame identities. Runtime JSON retains environment, timing summaries and checkpoint/input fingerprints. Model weights, raw data and per-image score histograms remain external.
+
+## Statistical runtime and related work
+
+The executed [runtime comparison](../../notebooks/week_10/runtime_comparison.ipynb) adds CPU and P100/V100/L40S/H200 measurements of the supplied SK/bandpass implementation. `baseline_runtime_table.csv` retains shared-moment computation, each rule on cached moments, each raw-to-mask path and both methods sharing moments. Raw recording 220 is regenerated exactly, then the stored uint8 representation must reproduce the frozen CNN benchmark input bit for bit. All devices must return the same baseline flags.
+
+Statistical latency is per full 96-antenna/two-feed block; `/192` is explicitly amortized throughput, not batch-one latency. CNN timing starts from normalized GPU-resident features and produces dense logits; statistical raw-to-mask timing includes official transfers and produces compact channel flags. These boundaries and output detail differ, so no controlled end-to-end speedup is claimed. See [protocol](../../docs/runtime_protocol.md), [figure](baseline_runtime.png), and [literature references](../../docs/runtime_literature.md). Published U-Net/R-Net results remain separate qualitative context, not reproduced measurements on our dataset.
+
+Rebuild these tables/figure using `python scripts/summarize_baseline_runtime.py` after the five verified reports are present under `baseline_runtime/`. Full reruns use `slurm/benchmark_baselines.sh` with the pinned recipe/backgrounds and CNN-input fingerprint described in the protocol.

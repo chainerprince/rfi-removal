@@ -3,7 +3,7 @@
 ## Recap
 
 1. **Synthetic detection:** frozen contextual CNN versus supplied SK and bandpass. Explain per-row/per-column global feature pooling and same-feed antenna-mean input. Show `results/publication_v1/synthetic_baselines.png`; report precision, recall and FPR together. Statistical masks have binary-score AP, unlike CNN ranking AP.
-2. **Runtime:** show `results/publication_v1/gpu_runtime.png` for P100/V100/L40S/H200. Batch-one forward latency excludes preprocessing, antenna averaging and data transfer.
+2. **Runtime:** show `results/publication_v1/gpu_runtime.png` for P100/V100/L40S/H200. Batch-one forward latency excludes preprocessing, antenna averaging and data transfer. Add the planned SK/bandpass timing measurements with their raw-moment and flagging stages identified. Keep [published ML runtime references](runtime_literature.md) in a separate qualitative comparison with original hardware and units; do not claim an external method was benchmarked on our task.
 3. **Same-weights transfer:** show `results/publication_v1/sim2real.png`. Synthetic pooled pixel AP 0.7598 versus all-132 real AP 0.4097; show feeds separately. B is the training feed, A is transfer. Disclose coarse box labels and source-event overlap.
 
 ## Last week's results

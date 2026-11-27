@@ -1,0 +1,347 @@
+{
+  "passed": true,
+  "device": "cuda",
+  "gpu": "NVIDIA L40S",
+  "cpu": "AMD EPYC 9554 64-Core Processor",
+  "cpu_affinity_count": 2,
+  "machine": "x86_64",
+  "python": "3.12.9",
+  "torch": "2.6.0+cu126",
+  "cuda": "12.6",
+  "cudnn": 90501,
+  "drivers": [
+    "580.126.16"
+  ],
+  "cpu_threads": 1,
+  "native_images_per_block": 192,
+  "image_shape": [
+    4096,
+    384
+  ],
+  "compact_output_shape": [
+    96,
+    384,
+    2
+  ],
+  "output_semantics": "One channel flag per antenna/feed, broadcast unchanged across4096 time bins; not a dense CNN logit map.",
+  "input_provenance": {
+    "sample_id": 220,
+    "split": "test",
+    "verification": {
+      "verified": true,
+      "exact_arrays": [
+        "power",
+        "rfi_mask",
+        "ignore_mask"
+      ],
+      "metadata_keys": [
+        "version",
+        "background",
+        "generator",
+        "events",
+        "antenna_index",
+        "dt_s",
+        "frequency_hz",
+        "label_noise_fraction"
+      ]
+    },
+    "dataset_catalog_sha256": "b5674c72be49897b0ad16cc108423e37e26e7125efc5687ddedb8efdb558240a",
+    "recording_metadata_sha256": "49fbb032b98ccabd11ee576d59628067265f2418c2d2ea6242789a7a0834b5c1",
+    "kit_sources_sha256": {
+      "__init__.py": "3a40e088f535159ec709ed268e7d829e24e65d235873d2c42742f21011da389b",
+      "archive.py": "d0b2cf466a69409b43b65e53e3de9ba0af0e7dcccdd91697e60905bb50f0fde9",
+      "array.py": "8437f9ce9a1da3918f231643b55e885ad69b07694392435638728b7542196cf5",
+      "baselines.py": "045dc324eca20d7a4bb27f85f1c3cc74a4de025781d0a61f965d37cf9216eb4d",
+      "catalog.py": "3760a2b09cdf0f9bd81fcc93922acbf2b4dcc062f690c965f765731786e3f691",
+      "census.py": "1e4708e8ee56906cd501d3b01fff96ad77d0b78aa0efd40fc1a18687f8d2d487",
+      "data.py": "1819e5686464cebd312dcfd9d6e0f9e50bf756d3b67928cffb50d6edac04543d",
+      "domains.py": "3da6185da269a9978d0cc8e074f5357ae169251d5e531a1b0e3a4f8be5af6a12",
+      "flagging.py": "6278b0917df8068b506611cdcdc7e90ba3ccff0eb63f7a7467d2b235c5463433",
+      "generators.py": "19057ee621c600deac23d2b2a726089ba2d4c725f8dccf199f51c620ace68024",
+      "injection.py": "18265660aab10d6a35a1801d56d545711053066024a5d1221c6901917b8f2fff",
+      "make_dataset.py": "d53471ee309135a1109086d50f19026e9174af1e8141909e3b22b53e480cb86b",
+      "metrics.py": "91c44d2410aec8fb13c5248cddfd3b5dff8b2f9beca5a914923bb50d72b21049",
+      "plots.py": "dadc7d8d47cc5e69a4d37d78ad5d7bb573e30c3e0ae63c7812d5c300bc083ac3",
+      "plotting.py": "cc4270c402f072ac7694e240bfc3a27fcd072f2c841e5c34027bada32be75bdd",
+      "quantized.py": "c48673e54b962c014321324a45724670212398e9532f88bfaca6ad723f87e67a"
+    },
+    "background_catalog_sha256": "277ac0dc5885fb129a8b8742eaa4468439892987df9792ad731e372d6dbbc955",
+    "raw_sha256": "294256256020d3dba49bdad3f5bb8e5aa9af4d8ca5c87ce8d37a8fdd866732c5",
+    "raw_shape": [
+      301989888
+    ],
+    "raw_dtype": "uint8",
+    "retained_power_shape": [
+      4096,
+      10,
+      384,
+      2
+    ],
+    "regenerated_power_dtype": "float32",
+    "stored_power_dtype": "uint8",
+    "stored_power_sha256": "89e30bb940f648841fba043168558db7a738677a5655379dba382bdac2c53c39",
+    "retained_antenna_index": [
+      3,
+      30,
+      32,
+      51,
+      56,
+      58,
+      77,
+      81,
+      86,
+      88
+    ],
+    "cnn_input_sha256": "c3a05c7b043f1847fd46e7acc10bc0cd55aae43fa172e731a6f4e04bde3d1544",
+    "cnn_matching_retained_antenna": 0,
+    "cnn_matching_physical_antenna": 3,
+    "cnn_matching_pol": "B"
+  },
+  "mask_parity_with_cpu": {
+    "sk": {
+      "exact": true,
+      "differing_channels": 0,
+      "output_sha256": "339c0c7d23cfbaf3c5eacc13252df92669ec7b80744bfb709472b8c2e076681b",
+      "cpu_reference_sha256": "339c0c7d23cfbaf3c5eacc13252df92669ec7b80744bfb709472b8c2e076681b"
+    },
+    "bandpass": {
+      "exact": true,
+      "differing_channels": 0,
+      "output_sha256": "3583affb90c02f14885f240fd79ccdd2051591c8f6be5474adf76a91a911fc8b",
+      "cpu_reference_sha256": "3583affb90c02f14885f240fd79ccdd2051591c8f6be5474adf76a91a911fc8b"
+    }
+  },
+  "settings": {
+    "sk_far": 0.0001,
+    "bandpass_far": 0.0001,
+    "group_far": 0.0001,
+    "sum_threshold_max_m": 8,
+    "sum_threshold_eta": 1.5
+  },
+  "warmup": 5,
+  "iterations": 20,
+  "stages": {
+    "moments": {
+      "full_block": {
+        "samples": 20,
+        "mean_ms": 33.17123521119356,
+        "median_ms": 33.16575847566128,
+        "p95_ms": 33.20992588996887,
+        "std_ms": 0.03494902644993448,
+        "min_ms": 33.09996798634529,
+        "max_ms": 33.28612819314003,
+        "samples_ms": [
+          33.18377584218979,
+          33.195436000823975,
+          33.18089246749878,
+          33.15236046910286,
+          33.15868228673935,
+          33.12845528125763,
+          33.16621109843254,
+          33.15885365009308,
+          33.28612819314003,
+          33.153943717479706,
+          33.165305852890015,
+          33.09996798634529,
+          33.17732736468315,
+          33.19021686911583,
+          33.17083790898323,
+          33.163413405418396,
+          33.20591524243355,
+          33.14458578824997,
+          33.177707344293594,
+          33.16468745470047
+        ]
+      },
+      "amortized_ms_per_polarized_image": 0.17273832539406916,
+      "normalization": "Full-block median / (96 antennas * 2 feeds); throughput equivalent, NOT isolated-image latency."
+    },
+    "sk_rules": {
+      "full_block": {
+        "samples": 20,
+        "mean_ms": 0.3132857382297516,
+        "median_ms": 0.3112833946943283,
+        "p95_ms": 0.3237539902329445,
+        "std_ms": 0.005698067823230781,
+        "min_ms": 0.3072507679462433,
+        "max_ms": 0.32757967710494995,
+        "samples_ms": [
+          0.32757967710494995,
+          0.31688064336776733,
+          0.31286850571632385,
+          0.31813234090805054,
+          0.311974436044693,
+          0.3098994493484497,
+          0.31692907214164734,
+          0.3105923533439636,
+          0.3088749945163727,
+          0.3235526382923126,
+          0.30922144651412964,
+          0.3075450658798218,
+          0.31468644738197327,
+          0.30799955129623413,
+          0.3075599670410156,
+          0.31843408942222595,
+          0.3078877925872803,
+          0.3072507679462433,
+          0.31865760684013367,
+          0.3091879189014435
+        ]
+      },
+      "amortized_ms_per_polarized_image": 0.0016212676806996267,
+      "normalization": "Full-block median / (96 antennas * 2 feeds); throughput equivalent, NOT isolated-image latency."
+    },
+    "bandpass_rules": {
+      "full_block": {
+        "samples": 20,
+        "mean_ms": 0.12897290289402008,
+        "median_ms": 0.1280698925256729,
+        "p95_ms": 0.1346329227089882,
+        "std_ms": 0.003315734993664533,
+        "min_ms": 0.12428686022758484,
+        "max_ms": 0.1388266682624817,
+        "samples_ms": [
+          0.1312829554080963,
+          0.13130158185958862,
+          0.1291222870349884,
+          0.1388266682624817,
+          0.13181567192077637,
+          0.12970343232154846,
+          0.12812018394470215,
+          0.12742727994918823,
+          0.1278407871723175,
+          0.12649595737457275,
+          0.13441219925880432,
+          0.12686103582382202,
+          0.1266859471797943,
+          0.1261010766029358,
+          0.12651458382606506,
+          0.1254938542842865,
+          0.12428686022758484,
+          0.13091415166854858,
+          0.128231942653656,
+          0.12801960110664368
+        ]
+      },
+      "amortized_ms_per_polarized_image": 0.0006670306902378798,
+      "normalization": "Full-block median / (96 antennas * 2 feeds); throughput equivalent, NOT isolated-image latency."
+    },
+    "raw_to_sk": {
+      "full_block": {
+        "samples": 20,
+        "mean_ms": 33.51215627044439,
+        "median_ms": 33.48268382251263,
+        "p95_ms": 33.53671357035637,
+        "std_ms": 0.13704557709979934,
+        "min_ms": 33.44535455107689,
+        "max_ms": 34.106072038412094,
+        "samples_ms": [
+          33.49796310067177,
+          33.482570201158524,
+          33.48848223686218,
+          33.491916954517365,
+          33.491384238004684,
+          33.495351672172546,
+          33.47549960017204,
+          33.50674733519554,
+          34.106072038412094,
+          33.49217399954796,
+          33.46492722630501,
+          33.49775820970535,
+          33.46989303827286,
+          33.44535455107689,
+          33.48275274038315,
+          33.482614904642105,
+          33.461205661296844,
+          33.47579389810562,
+          33.467795699834824,
+          33.46686810255051
+        ]
+      },
+      "amortized_ms_per_polarized_image": 0.17438897824225327,
+      "normalization": "Full-block median / (96 antennas * 2 feeds); throughput equivalent, NOT isolated-image latency."
+    },
+    "raw_to_bandpass": {
+      "full_block": {
+        "samples": 20,
+        "mean_ms": 33.325537480413914,
+        "median_ms": 33.28382968902588,
+        "p95_ms": 33.36238171905279,
+        "std_ms": 0.18529829750133459,
+        "min_ms": 33.23239088058472,
+        "max_ms": 34.12823751568794,
+        "samples_ms": [
+          33.291295170784,
+          33.25363248586655,
+          33.29528495669365,
+          33.2811214029789,
+          33.27523171901703,
+          33.28075259923935,
+          33.30569714307785,
+          33.26631337404251,
+          34.12823751568794,
+          33.28653797507286,
+          33.294450491666794,
+          33.28932449221611,
+          33.23239088058472,
+          33.31945836544037,
+          33.300820738077164,
+          33.274490386247635,
+          33.32207351922989,
+          33.26307237148285,
+          33.278416842222214,
+          33.2721471786499
+        ]
+      },
+      "amortized_ms_per_polarized_image": 0.1733532796303431,
+      "normalization": "Full-block median / (96 antennas * 2 feeds); throughput equivalent, NOT isolated-image latency."
+    },
+    "raw_to_both": {
+      "full_block": {
+        "samples": 20,
+        "mean_ms": 33.705831691622734,
+        "median_ms": 33.65677408874035,
+        "p95_ms": 33.73056370764971,
+        "std_ms": 0.22792781511811402,
+        "min_ms": 33.6231105029583,
+        "max_ms": 34.69666466116905,
+        "samples_ms": [
+          33.67239609360695,
+          33.67387875914574,
+          33.653587102890015,
+          33.67282822728157,
+          33.6693599820137,
+          33.65996107459068,
+          33.648546785116196,
+          33.66490453481674,
+          33.65272283554077,
+          33.6231105029583,
+          33.638063818216324,
+          33.63807871937752,
+          33.66910293698311,
+          33.627949655056,
+          33.64698961377144,
+          33.662259578704834,
+          34.69666466116905,
+          33.67971628904343,
+          33.639777451753616,
+          33.6267352104187
+        ]
+      },
+      "amortized_ms_per_polarized_image": 0.17529569837885597,
+      "normalization": "Full-block median / (96 antennas * 2 feeds); throughput equivalent, NOT isolated-image latency."
+    }
+  },
+  "timing": "Synchronized host perf_counter wall time. Raw already in host RAM. CUDA autos includes host-to-device transfer; sk/bandpass return host NumPy masks.",
+  "exclusions": "Disk IO, simulation, validation, CNN normalization/context construction, and expanding compact flags over time are outside timers.",
+  "comparison_caveat": "Official full-array methods process96 antennas and2feeds together. /192 is amortized throughput, not batch-one image latency. CNN forward-only numbers have different input/output boundaries.",
+  "baseline_source_sha256": "045dc324eca20d7a4bb27f85f1c3cc74a4de025781d0a61f965d37cf9216eb4d",
+  "implementation_sha256": "1f63f512bdf630322e5997186285b250b79d900d3011888a81b2a21d2537275a",
+  "dependency_sources_sha256": {
+    "dsart.rfi.sk": "fcacad21b73532d9d5c681908ffda47bb69b3b30b059f17be6e7f8bac6cf8fb7",
+    "dsart.rfi.bandpass_outlier": "0088a9c5b0772cc3f16c62322851f5c36bb4764ef968215744ebafc399ed6364",
+    "dsart.common.constants": "17cffa6d07df8246ae4b1e19eed67811ea02908cb065b2445945d91ceade400d",
+    "dsart.rfi.autos": "3ca5d6bced696f67111ed35369dae63cb0480f636f20a7b85197e469f75843f1"
+  },
+  "peak_cuda_allocated_bytes": 1396507648
+}

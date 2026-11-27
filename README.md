@@ -82,6 +82,8 @@ Median FP32 model-forward runtime at batch size one is `23.56 ms` on P100,
 exclude loading, preprocessing and host/device transfer; consult the study for
 the measured tensor shape and protocol.
 
+The [runtime comparison](notebooks/week_10/runtime_comparison.ipynb) adds the official SK/bandpass stages and [published reference timings](docs/runtime_literature.md). Statistical full-block and amortized throughput measurements are distinguished from CNN batch-one forward latency.
+
 ## Follow-up experiments
 
 The [presentation outline](docs/presentation_outline.md) separates completed results from pending studies. The [context-controlled depth sweep](docs/context_depth_followup.md) adds two and four layers to the frozen eight-layer comparison, with validation-only selection before transfer evaluation. The [AI-label grid](docs/next_experiments.md) awaits the dataset; [heterogeneous weak teachers](docs/multimodel_followup.md) remain a lower-priority controlled follow-up.
