@@ -1,29 +1,29 @@
 # Frozen-model comparison
 
-**Correction in progress:** matched-ten-antenna real-data AP below is withdrawn pending a rerun with the corrected packed time/feed axis. Synthetic, weak-learning and runtime results are unaffected.
-
 Review the executed [week 10 notebook](../../notebooks/week_10/synthetic_baselines_runtime_sim2real.ipynb). The tables and figures use one frozen checkpoint, SHA256 `67871ef79c446ec970521b56ce0dd6b5df771163d1b31fb5a07110b21be39f82`.
 
 The CNN has eight convolution layers, row/column feature pooling, and a local-power plus antenna-mean input. It was trained on feed B. Applying the same weights independently to A is cross-polarization transfer. Primary context averages 10 antennas, including the target; normalization uses each image/channel's median and IQR without labels.
 
 | Pooled valid-pixel AP | Synthetic test | Real external |
 |---|---:|---:|
-| B | 0.799915 | 0.513807 |
-| A transfer | 0.720088 | 0.279340 |
-| Both feeds pooled | 0.759833 | 0.409731 |
+| B | 0.799915 | 0.515862 |
+| A transfer | 0.720088 | 0.268615 |
+| Both feeds pooled | 0.759833 | 0.402772 |
 
 Synthetic test contains 20 recordings × 10 antennas × 2 feeds = 400 polarized images. Real evaluation uses all 132 labelled frames, 66 per feed; only annotated feeds contribute. These 132 are the external evaluation cohort, not the historical 33-frame test split. Human labels were not used to train or calibrate this checkpoint.
 
 Interpret the gap with these limits:
 
 - Real truth consists of filled human boxes; synthetic truth marks injected pixels. AP is sensitive to label definitions and positive prevalence.
-- 86 real frames share source events with synthetic training, 46 do not; zero exact background blocks overlap. Seen-event/unseen-event real AP is 0.438746/0.382299. This is not a fully unseen-source experiment.
+- 86 real frames share source events with synthetic training, 46 do not; zero exact background blocks overlap. Seen-event/unseen-event real AP is 0.430412/0.379090. This is not a fully unseen-source experiment.
 - Synthetic context antennas have quality flags. No exact real block has matching quality metadata, so real antenna quality is unknown. Deterministic selection matches context count, not guaranteed receiver quality.
 - The prespecified all96 secondary condition lowers real pooled AP to 0.287791. Primary results remain matched10.
 
 `baseline_comparison.json` compares identical valid pixels with the supplied SK and bandpass masks. Only the CNN provides continuous ranking AP; baseline binary-score AP is labelled separately. The CNN cutoff targets FPR ≤ 0.001 on B-feed synthetic validation background pixels and is frozen for both test feeds. Baseline settings retain their own operating points. Pooled test precision/recall/FPR are CNN 0.6668/0.7815/0.001371, SK 0.0143/0.0568/0.013717, and bandpass 0.3328/0.2676/0.001883. These are different FPRs, not a matched-FPR comparison.
 
 Median forward latency per polarized image is H200 6.085 ms, L40S 9.698 ms, V100 13.171 ms, and P100 23.558 ms. Batch 1, 4096×384 pixels, FP32, TF32 disabled, 20 warmups, 100 synchronized CUDA-event measurements. Loading, normalization, antenna averaging and device transfer are excluded. Detection evaluation preserves its original recorded numerical settings; benchmark inference uses strict FP32.
+
+The corrected real scores use the final packed axis for feed and preserve the two within-pack time samples. [Official-decoder verification](real_decoder_verification.json) checks both feeds and local/10/96-antenna power on first/last cohort frames; all raw files also match their frozen hashes. Weights and synthetic results are unchanged. Earlier matched10 real scores are superseded.
 
 ## Rebuild the review
 

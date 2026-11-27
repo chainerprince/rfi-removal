@@ -17,6 +17,7 @@ def validate(plan):
     assert fixed['axial_feature_pooling'] and fixed['axial_logit_mix']
     assert fixed['context_antennas'] == 96 and fixed['context_includes_target']
     assert fixed['normalization'] == 'per_image_per_feature_channel_median_iqr'
+    assert fixed['initialization'] == 'random_seeded_no_human_label_weights'
     assert plan['evaluation']['external_human_frames'] == 132
     assert not plan['evaluation']['test_used_for_selection']
     assert not plan['screen']['selection_uses_human_132']

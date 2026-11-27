@@ -61,10 +61,52 @@ def raw_context(file, target, pol, count=10, seed=163, available=None):
     result=np.empty((2*len(view),view.shape[2]),np.float32)
     for start in range(0,len(view),128):
         stop=min(start+128,len(view))
-        # Native axes: integration, antenna, channel, feed, two voltage samples.
-        total=POWER[view[start:stop][:,:,:,pol,:][:,ants,:,:]].sum(axis=1,dtype=np.uint32)
+        # Native axes: integration, antenna, channel, two voltage samples, feed.
+        total=POWER[view[start:stop][:,:,:,:,pol][:,ants,:,:]].sum(axis=1,dtype=np.uint32)
         result[2*start:2*stop]=total.transpose(0,2,1).reshape(2*(stop-start),view.shape[2])/np.float32(count)
     return result,ants
+
+
+def official_decoder_check(raw_path, target, channels=(0, 191, 383), count=10):
+    """Check both feeds and context counts against the supplied voltage decoder.
+
+    Only three frequencies are decoded by the official implementation. No gain
+    calibration is applied: this verifies stored quantized voltage power/order.
+    The returned report contains fingerprints and aggregate errors, no raw paths.
+    """
+    from dsa110_rfi import domains
+    from .weak_data import local_power, antenna_mean
+    raw_path=Path(raw_path)
+    view=raw_view(raw_path)
+    channels=np.asarray(channels,dtype=int)
+    if channels.ndim!=1 or not len(channels) or len(set(channels))!=len(channels) or not set(channels)<=set(range(view.shape[2])):
+        raise ValueError('Invalid decoder-check frequency channels.')
+    raw=np.load(raw_path,mmap_mode='r',allow_pickle=False)
+    decoded=domains.voltages(raw,channels=channels.tolist(),device='cpu').numpy()
+    official=decoded.real**2+decoded.imag**2
+    expected_shape=(2*len(view),view.shape[1],len(channels),2)
+    if official.shape!=expected_shape:
+        raise ValueError('Unexpected official decoder geometry.')
+    local=local_power(view,target)
+    all96=antenna_mean(view)
+    records=[]
+    for pol in (0,1):
+        subset,ants=raw_context(raw_path,target,pol,count=count)
+        references=dict(local=official[:,target,:,pol],
+                        matched_context=official[:,:,:,pol][:,ants,:].mean(axis=1),
+                        all96_context=official[:,:,:,pol].mean(axis=1))
+        actual=dict(local=local[pol][:,channels],matched_context=subset[:,channels],
+                    all96_context=all96[pol][:,channels])
+        errors={name:float(np.max(np.abs(actual[name].astype(np.float64)-value.astype(np.float64))))
+                for name,value in references.items()}
+        if any(not np.array_equal(actual[name],value) for name,value in references.items()):
+            raise ValueError(f'Official decoder power/context mismatch for feed {pol}: {errors}')
+        records.append(dict(feed=('B','A')[pol],exact_equal=True,max_absolute_errors=errors))
+    return dict(passed=True,raw_sha256=sha256(raw_path),target_antenna=int(target),
+                channels=channels.tolist(),context_count=count,all96_count=view.shape[1],
+                axes='integration, antenna, frequency, voltage sample, feed',records=records,
+                official_decoder_sha256=sha256(domains.__file__),
+                adapter_source_sha256=sha256(__file__))
 
 
 def frozen_model(checkpoint, device='cpu', expected_sha256=None, factory=ContextCNN):
@@ -127,6 +169,10 @@ def source_overlap(protocol, injection_metadata):
 
 @torch.no_grad()
 def score_image(model, local, context, truth, valid, device='cpu'):
+    # Official load_sample returns float32 power; keep the same arithmetic for
+    # cached real uint8 images, rather than NumPy's uint8/float64 promotion.
+    local=np.asarray(local,dtype=np.float32)
+    context=np.asarray(context,dtype=np.float32)
     x = np.stack([normalize(local)[0], normalize(context)[0]])
     truth, valid = np.asarray(truth, bool), np.asarray(valid, bool)
     if truth.shape != local.shape or valid.shape != local.shape:

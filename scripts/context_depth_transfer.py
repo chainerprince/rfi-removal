@@ -10,7 +10,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from cs163_rfi import paths
+from cs163_rfi import paths, transfer_evaluation
 from cs163_rfi.real_scaling import sha256, write_json
 from cs163_rfi.transfer_evaluation import protocol_snapshot
 
@@ -20,6 +20,7 @@ def main():
     p.add_argument('--manifest',type=Path,required=True)
     p.add_argument('--real-data',type=Path,required=True)
     p.add_argument('--raw-root',type=Path,required=True)
+    p.add_argument('--transfer-output',type=Path,help='Verified transfer folder; defaults to the corrected axes-v2 namespace.')
     a=p.parse_args()
     private=paths.CHECKPOINT_DIR/'context_depth_v1'
     public=paths.RESULTS_DIR/'context_depth_v1'
@@ -32,13 +33,20 @@ def main():
     if sha256(a.manifest)!=recipe['manifest_sha256']:
         raise ValueError('Transfer manifest differs from the selected training recipe.')
     _,snapshot=protocol_snapshot(a.real_data)
+    reference=json.loads((paths.RESULTS_DIR/'publication_v1/transfer_summary.json').read_text())
+    if snapshot['protocol_sha256']!=reference['cohort']['protocol_sha256']:
+        raise ValueError('Human protocol differs from the original frozen 132-frame snapshot.')
     checkpoint=Path(selected['checkpoint'])
     if sha256(checkpoint)!=selected['checkpoint_sha256']:
         raise ValueError('Selected checkpoint changed.')
     subprocess.run([sys.executable,str(paths.REPO_ROOT/'scripts/plot_context_depth.py')],check=True)
-    output=private/'selected_transfer'
+    output=a.transfer_output if a.transfer_output is not None else private/'selected_transfer_axes_v2'
     complete=output/'complete.json'
     if not output.exists():
+        subprocess.run([sys.executable,str(paths.REPO_ROOT/'scripts/verify_context_depth.py')],check=True)
+        verification=json.loads((public/'verification.json').read_text())
+        if not verification['passed'] or verification['recipe_sha256']!=selected['recipe_sha256']:
+            raise ValueError('Independent depth verification failed.')
         subprocess.run([sys.executable,str(paths.REPO_ROOT/'scripts/publication_transfer.py'),
             '--checkpoint',str(checkpoint),'--checkpoint-sha256',selected['checkpoint_sha256'],
             '--context-depth',str(selected['selected_depth']),'--manifest',str(a.manifest),
@@ -53,6 +61,12 @@ def main():
         or preflight['manifest_sha256']!=sha256(a.manifest)
         or preflight['real_snapshot']['protocol_sha256']!=snapshot['protocol_sha256']):
         raise ValueError('Completed transfer belongs to different inputs/weights.')
+    if preflight.get('implementation_sha256',{}).get('transfer_evaluation.py')!=sha256(transfer_evaluation.__file__):
+        raise ValueError('Completed transfer uses a stale real-data adapter; rerun in a new corrected output folder.')
+    verification=json.loads((public/'verification.json').read_text())
+    if (not verification['passed'] or verification['recipe_sha256']!=selected['recipe_sha256']
+        or verification['implementation_sha256']!=sha256(paths.REPO_ROOT/'scripts/verify_context_depth.py')):
+        raise ValueError('Independent verification source or recipe differs.')
     rows=[]; summary={}
     for domain,file in [('synthetic','synthetic_test.json'),('real','real_external.json')]:
         if sha256(output/file)!=gate[domain+'_sha256']:
@@ -64,6 +78,10 @@ def main():
             rows.append(dict(domain=domain,feed=feed,**metrics))
     safe_selection={k:v for k,v in selected.items() if k!='checkpoint'}
     write_json(public/'selected_transfer.json',dict(passed=True,selection=safe_selection,
+        verification_sha256=sha256(public/'verification.json'),
+        correction={k:v for k,v in preflight.get('correction',{}).items() if k in {
+            'reason','previous_preflight_sha256','decoder_check_sha256','no_retraining',
+            'synthetic_results_reused','local_preprocessing'}},
         synthetic=summary['synthetic'],real=summary['real'],
         human_frames=preflight['real_snapshot']['paired_inputs'],real_images_per_feed=66,
         synthetic_test_images_per_feed=200,

@@ -43,7 +43,8 @@
     "learning_rate": 0.0003,
     "batch_size": 1,
     "selection_metric": "validation_pooled_pixel_ap_65536_bins",
-    "seed": 163
+    "seed": 163,
+    "initialization": "random_seeded_no_human_label_weights"
   },
   "screen": {
     "epochs_per_candidate": 10,

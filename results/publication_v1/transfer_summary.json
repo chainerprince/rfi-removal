@@ -62,84 +62,87 @@
     "training_feed": "B",
     "per_feed": {
       "B": {
-        "pixel_ap": 0.5138065795443931,
+        "pixel_ap": 0.5158615680586252,
         "positive_pixels": 2187627,
         "negative_pixels": 101621397,
         "prevalence": 0.02107357256340258
       },
       "A": {
-        "pixel_ap": 0.27933962926573785,
+        "pixel_ap": 0.2686152835986212,
         "positive_pixels": 1525820,
         "negative_pixels": 102283204,
         "prevalence": 0.014698336822818023
       }
     },
     "pooled": {
-      "pixel_ap": 0.4097307250511795,
+      "pixel_ap": 0.4027717155578583,
       "positive_pixels": 3713447,
       "negative_pixels": 203904601,
       "prevalence": 0.0178859546931103
     },
     "source_strata": {
       "source_event_seen": {
-        "pixel_ap": 0.438746476949201,
+        "pixel_ap": 0.4304116294927237,
         "positive_pixels": 2160503,
         "negative_pixels": 133105801,
         "prevalence": 0.015972218772237614
       },
       "source_event_unseen": {
-        "pixel_ap": 0.3822985243199853,
+        "pixel_ap": 0.37908957806060817,
         "positive_pixels": 1552944,
         "negative_pixels": 70798800,
         "prevalence": 0.021463808806046196
       }
     },
     "A_interpretation": "Cross-polarization transfer from a B-trained shared detector.",
-    "label_caveat": "AP against filled human bounding boxes is a coarse-label proxy, not injected pixel truth.",
-    "image_counts": {
-      "B": 66,
-      "A": 66,
-      "pooled": 132
-    }
+    "label_caveat": "AP against filled human bounding boxes is a coarse-label proxy, not injected pixel truth."
   },
   "real_external_all96_secondary": {
     "cohort": "all_human",
     "training_feed": "B",
     "per_feed": {
       "B": {
-        "pixel_ap": 0.40245841408691774,
+        "pixel_ap": 0.40245848297649023,
         "positive_pixels": 2187627,
         "negative_pixels": 101621397,
         "prevalence": 0.02107357256340258
       },
       "A": {
-        "pixel_ap": 0.17231132159926804,
+        "pixel_ap": 0.17231131596685745,
         "positive_pixels": 1525820,
         "negative_pixels": 102283204,
         "prevalence": 0.014698336822818023
       }
     },
     "pooled": {
-      "pixel_ap": 0.2877911488357469,
+      "pixel_ap": 0.28779119342898885,
       "positive_pixels": 3713447,
       "negative_pixels": 203904601,
       "prevalence": 0.0178859546931103
     },
-    "source_strata": {},
+    "source_strata": {
+      "source_event_seen": {
+        "pixel_ap": 0.31965598141211893,
+        "positive_pixels": 2160503,
+        "negative_pixels": 133105801,
+        "prevalence": 0.015972218772237614
+      },
+      "source_event_unseen": {
+        "pixel_ap": 0.2548516123408453,
+        "positive_pixels": 1552944,
+        "negative_pixels": 70798800,
+        "prevalence": 0.021463808806046196
+      }
+    },
     "A_interpretation": "Cross-polarization transfer from a B-trained shared detector.",
-    "label_caveat": "AP against filled human bounding boxes is a coarse-label proxy, not injected pixel truth.",
-    "image_counts": {
-      "B": 66,
-      "A": 66,
-      "pooled": 132
-    }
+    "label_caveat": "AP against filled human bounding boxes is a coarse-label proxy, not injected pixel truth."
   },
   "verification": {
     "passed": true,
     "checkpoint_sha256": "67871ef79c446ec970521b56ce0dd6b5df771163d1b31fb5a07110b21be39f82",
-    "preflight_sha256": "bb85152188c7a9042846d6cb3db8d5a4a40b5169d72f5b0813f2940e4fe69cc2",
+    "preflight_sha256": "61e2f1ef6639577596cb6b1819753ce763e4a0caede2b9f00c6b1247af03d892",
     "synthetic_sha256": "52b96bcf4a4b24bcd9d7ea2a96f444a542d1d58e889c26eac2df2cea73513938",
-    "real_sha256": "6b285d57cad098605a1f5dec20aa6b7fa9a1b68e87c773a0ad170233894f9c75"
+    "real_sha256": "a1148b32896a4a2dd07974899e15dea624d6b723f329f2df0ce14a2ba455bec0"
   },
   "cohort": {
     "protocol_sha256": "4c270bb343c6d220404f6d5e439e3d8ac0d36d7d820fc420e82f20d4871bfb5a",
@@ -178,5 +181,15 @@
     "limitation": "Identity matching only; absent event metadata cannot establish source isolation."
   },
   "context_policy": "Deterministic10 including target; synthetic all10 retained good, real physical station subset.",
-  "real_antenna_quality": "No quality catalog; all96 eligible, goodness unverified."
+  "real_antenna_quality": "No quality catalog; all96 eligible, goodness unverified.",
+  "raw_context_correction": {
+    "reason": "Packed raw axes are integration,antenna,frequency,time_sample,feed; select final feed axis before time reconstruction.",
+    "previous_preflight_sha256": "bb85152188c7a9042846d6cb3db8d5a4a40b5169d72f5b0813f2940e4fe69cc2",
+    "decoder_check_sha256": "b9903b0b4886af43982b99374115aab1a817d30fe4ce2c44c5f605ce5070fd42",
+    "no_retraining": true,
+    "synthetic_results_reused": true,
+    "local_preprocessing": "Float32 before normalization, matching the official training loader.",
+    "official_decoder_verified": true,
+    "raw_sources_verified": true
+  }
 }

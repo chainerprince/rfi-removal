@@ -19,6 +19,9 @@ Detect interference in native time × frequency power images. Read the notebooks
 | 5 | [Human boxes and pseudo-label learning](notebooks/week_05/weak_pseudo_learning.ipynb) | Date-isolated CNN/U-Net self-training with all-96-antenna context and matched human-only controls. |
 | 8 | [Injection model depth](notebooks/week_08/injection_model_depth.ipynb) | Supplied 2/4/8-layer full-resolution CNN comparison, width 16, three seeds, feed B; validation only. |
 | 9 | [Larger models and pseudo-label continuation](notebooks/week_09/weak_capacity_learning.ipynb) | Wider/deeper axial CNN/U-Net with fixed data; best-teacher versus sequential-student learning and human-only controls. |
+| 10 | [Frozen synthetic baselines and transfer](notebooks/week_10/synthetic_baselines_runtime_sim2real.ipynb) | Eight-layer reference on synthetic and 132 real frames. |
+| 10 | [Runtime comparison](notebooks/week_10/runtime_comparison.ipynb) | CPU and four GPU types; statistical and CNN timing boundaries. |
+| 10 | [Context-controlled depth and transfer](notebooks/week_10/context_depth_transfer.ipynb) | Validation-selected 2/4/8-layer comparison and frozen-weight transfer. |
 
 ## Run
 
@@ -60,8 +63,6 @@ comparison. This is a validation result, not a new held-out test estimate.
 
 ## Synthetic-to-real evaluation
 
-**Correction in progress:** matched-ten-antenna real-data AP below is withdrawn pending a rerun with the corrected packed time/feed axis. Synthetic, weak-learning and runtime results are unaffected.
-
 The [publication study](notebooks/week_10/synthetic_baselines_runtime_sim2real.ipynb) compares a frozen injection-trained model against SK and
 bandpass baselines and measures inference runtime by GPU type. The same weights
 are evaluated on synthetic test masks and all 132 usable human-annotated real
@@ -75,9 +76,11 @@ were previously split 79/20/33 in the separate human-supervised experiments, so
 they are not 132 previously untouched project-wide test images. Human boxes are
 coarse labels, unlike injected pixel masks; the domain comparison also includes
 that label difference. The completed same-weights evaluation gives pooled pixel AP `0.7598` on
-synthetic data and `0.4097` on real images. Feed B changes from `0.7999` to
-`0.5138`; feed A, which was not the training feed, changes from `0.7201` to
-`0.2793`.
+synthetic data and `0.4028` on real images. Feed B changes from `0.7999` to
+`0.5159`; feed A, which was not the training feed, changes from `0.7201` to
+`0.2686`.
+
+Real-data antenna context now follows the official packed time/feed layout, independently verified against complex-voltage decoding. The corrected real AP supersedes the earlier primary figures.
 
 Median FP32 model-forward runtime at batch size one is `23.56 ms` on P100,
 `13.17 ms` on V100, `9.70 ms` on L40S and `6.08 ms` on H200. These timings
@@ -88,4 +91,4 @@ The [runtime comparison](notebooks/week_10/runtime_comparison.ipynb) adds the of
 
 ## Follow-up experiments
 
-The [presentation outline](docs/presentation_outline.md) separates completed results from pending studies. The [context-controlled depth sweep](docs/context_depth_followup.md) adds two and four layers to the frozen eight-layer comparison, with validation-only selection before transfer evaluation. The [AI-label grid](docs/next_experiments.md) awaits the dataset; [heterogeneous weak teachers](docs/multimodel_followup.md) remain a lower-priority controlled follow-up.
+The [presentation outline](docs/presentation_outline.md) separates completed results from pending studies. The [completed context-controlled depth sweep](results/context_depth_v1/README.md) selects two layers on synthetic validation, but that model transfers worse to real data than the eight-layer reference. One seed limits the conclusion. The [AI-label grid](docs/next_experiments.md) awaits the dataset; [heterogeneous weak teachers](docs/multimodel_followup.md) remain a lower-priority controlled follow-up.

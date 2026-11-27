@@ -15,7 +15,7 @@ from cs163_rfi import injection_depth
 from cs163_rfi import transfer_evaluation
 from cs163_rfi.real_scaling import sha256, write_json
 from cs163_rfi.transfer_evaluation import (frozen_model, protocol_snapshot, source_overlap,
-    mean_power, raw_context, score_image, summarize, evaluate_real)
+    mean_power, raw_context, score_image, summarize, evaluate_real, official_decoder_check)
 from cs163_rfi.weak_data import raw_view, local_power
 
 
@@ -80,6 +80,12 @@ def main():
             file=a.real_data/item[name]
             expected=protocol['cache_file_sha256'][item[name]]
             if sha256(file)!=expected:raise ValueError('Human cached input/label fingerprint mismatch.')
+    # Guard the ambiguous two-sample/two-feed raw axes against the supplied
+    # complex-voltage implementation before creating outputs or scoring images.
+    decoder_items=[protocol['human'][0],protocol['human'][-1]]
+    preflight['official_decoder_checks']=[official_decoder_check(
+        a.raw_root/(item['block']+'.raw.npy'),item['antenna']) for item in decoder_items]
+    preflight['official_decoder_cohort_positions']=['first','last']
     a.output.mkdir(parents=True)
     write_json(a.output/'preflight.json',preflight)
     if a.preflight_only:return
