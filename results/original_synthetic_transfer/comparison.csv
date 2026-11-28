@@ -1,0 +1,9 @@
+dataset,feed,context_antennas,pixel_ap
+Synthetic validation,X,10,0.8136752436019359
+Synthetic test,X,10,0.900366957839281
+Real,B,96,0.37183645508785657
+Real,A,96,0.2242496923809251
+Real,pooled,96,0.3098802439809678
+"Real, matched10",B,10,0.36214015575043773
+"Real, matched10",A,10,0.18506866772963615
+"Real, matched10",pooled,10,0.2906993760017133

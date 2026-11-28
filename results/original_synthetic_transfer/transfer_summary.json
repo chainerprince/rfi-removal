@@ -1,0 +1,93 @@
+{
+  "passed": true,
+  "checkpoint_sha256": "cf2168d69d151845f0339c25498090e4b781a1f6464d2c9bea05a72f994523eb",
+  "protocol_sha256": "4c270bb343c6d220404f6d5e439e3d8ac0d36d7d820fc420e82f20d4871bfb5a",
+  "normalization": {
+    "local_mean": 4.257218322753906,
+    "local_std": 4.2564571117143295,
+    "mean_mean": 4.257218322753906,
+    "mean_std": 1.3458008871206144
+  },
+  "human_frames": 132,
+  "labelled_images_per_feed": {
+    "B": 66,
+    "A": 66
+  },
+  "training_dataset": "cs163-rfi-starter-v1.0",
+  "training_feed": "Synthetic single X feed; not identified as real B or A.",
+  "input_geometry": {
+    "synthetic": [
+      4096,
+      128
+    ],
+    "real": [
+      4096,
+      384
+    ],
+    "resizing": false
+  },
+  "synthetic_reference": {
+    "pixel_ap": 0.900366957839281,
+    "validation_ap": 0.8136752436019359,
+    "provenance": "Historical same-checkpoint original synthetic scores; no synthetic rescoring in this run."
+  },
+  "metric": "Pooled native valid-pixel AP,65536 probability bins",
+  "selection": "Frozen original synthetic model; no real-label training,selection or normalization fitting.",
+  "primary_context_antennas": 96,
+  "context_policy": "Primary all96 per the predeclared real-data protocol; deterministic10 including target is secondary because synthetic training used10.",
+  "label_caveat": "Filled human boxes are a coarse proxy, unlike injected synthetic pixel truth; AP gap also changes label definition and prevalence.",
+  "implementation_sha256": {
+    "synthetic_transfer.py": "11e710de3486b462753b0ebd6469f916ef0937a1768d3f1671e19b98b8fed96c",
+    "global_cnn.py": "c1a2c929c8583ee2776aca266da83a7c1875c127c205b5769aa390de2529e681",
+    "context_models.py": "3a4bd2694451d2a12c55ab63e0c06b1853038503f2826d589cf58639bfa24159",
+    "models.py": "d36f58a7abd00f12f508c89c269d322d64713bcad5492bc82bcd14c49bbd1418",
+    "transfer_evaluation.py": "253222e5ba023b630095a713cb4a5e9be6df2202894ce056aca94000497e23ab",
+    "weak_data.py": "863b5b6ffc26f613832603e02f640959120de7aef4a0e22754a01e57a7c67538"
+  },
+  "official_decoder_checked": true,
+  "preflight_sha256": "1424b3ed7ee430d2856364eb8062b5b2a05aef81de74809e4392ccfcaf739f50",
+  "real_external": {
+    "per_feed": {
+      "B": {
+        "pixel_ap": 0.37183645508785657,
+        "positive_pixels": 2187627,
+        "negative_pixels": 101621397,
+        "prevalence": 0.02107357256340258
+      },
+      "A": {
+        "pixel_ap": 0.2242496923809251,
+        "positive_pixels": 1525820,
+        "negative_pixels": 102283204,
+        "prevalence": 0.014698336822818023
+      }
+    },
+    "pooled": {
+      "pixel_ap": 0.3098802439809678,
+      "positive_pixels": 3713447,
+      "negative_pixels": 203904601,
+      "prevalence": 0.0178859546931103
+    }
+  },
+  "real_external_matched10_secondary": {
+    "per_feed": {
+      "B": {
+        "pixel_ap": 0.36214015575043773,
+        "positive_pixels": 2187627,
+        "negative_pixels": 101621397,
+        "prevalence": 0.02107357256340258
+      },
+      "A": {
+        "pixel_ap": 0.18506866772963615,
+        "positive_pixels": 1525820,
+        "negative_pixels": 102283204,
+        "prevalence": 0.014698336822818023
+      }
+    },
+    "pooled": {
+      "pixel_ap": 0.2906993760017133,
+      "positive_pixels": 3713447,
+      "negative_pixels": 203904601,
+      "prevalence": 0.0178859546931103
+    }
+  }
+}

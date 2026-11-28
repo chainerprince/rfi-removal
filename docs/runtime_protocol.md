@@ -25,4 +25,4 @@ Use `slurm/benchmark_baselines.sh` on a CPU allocation (`RFI_BASELINE_RUNTIME_DE
 
 Report median/p95 batch latency, median batch time divided by batch size, images/second and peak allocated GPU memory. The per-image quotient is amortized compute time, not latency for a user waiting for a batch to fill. Disk, preprocessing, antenna averaging, device transfers and batching wait remain excluded. Compare batch gains against batch one measured in the same allocation; hardware load and board variants can differ from the earlier single-image run. Statistical throughput remains a separately measured pipeline and produces coarser flags. Larger CNN batches alone do not establish an end-to-end speed advantage or real-time array throughput.
 
-Rebuild aggregate figures with `python scripts/summarize_batch_runtime.py` after all four hardware sweeps complete. The runtime notebook displays every requested size, including memory failures.
+Rebuild aggregate figures with `python scripts/summarize_batch_runtime.py` after all four hardware sweeps complete. The runtime tables retain every requested size, including memory failures.

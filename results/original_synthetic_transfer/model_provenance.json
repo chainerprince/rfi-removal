@@ -1,0 +1,23 @@
+{
+  "checkpoint_sha256": "cf2168d69d151845f0339c25498090e4b781a1f6464d2c9bea05a72f994523eb",
+  "normalization": {
+    "local_mean": 4.257218322753906,
+    "local_std": 4.2564571117143295,
+    "mean_mean": 4.257218322753906,
+    "mean_std": 1.3458008871206144
+  },
+  "selected_epoch": 36,
+  "parameters": 30604,
+  "validation_ap": 0.8136752436019359,
+  "test_ap": 0.900366957839281,
+  "dataset": "cs163-rfi-starter-v1.0",
+  "shape_per_recording": [
+    4096,
+    10,
+    128,
+    1
+  ],
+  "source_folder": "https://drive.google.com/drive/folders/1QMwxIqGE9BPCrji-AUB1AdNL9xGIH5io",
+  "comparison_url": "https://drive.google.com/file/d/1ETb0eMTfYxMKPW4TG6ynOTBOTS028TRQ/view",
+  "notebook_sha256": "eda5e023fbff13792fff1fc046004c42332a3386f4362d1ce1ee649b16b72fe4"
+}

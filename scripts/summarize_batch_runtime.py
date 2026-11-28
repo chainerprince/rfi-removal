@@ -93,11 +93,11 @@ fig,ax=plt.subplots(figsize=(8,4.8))
 for gpu in names.values():
     arm=table[(table.gpu==gpu)&(table.status=='passed')]
     ax.plot([sizes.index(int(b)) for b in arm.batch_size],arm.images_per_second,marker='o',label=gpu)
-ax.set(title='CNN batching: throughput changes little',xlabel='Batch size',ylabel='Images / second (higher is faster)',
+ax.set(title='Batch-size throughput',xlabel='Batch size',ylabel='Images / second (higher is faster)',
        xticks=range(len(sizes)),xticklabels=sizes,ylim=(0,190))
 ax.legend(loc='lower right',fontsize=9)
 ax.grid(alpha=.2)
 fig.text(.1,.06,'Largest successful requested batch: P100/V100 20; L40S 50; H200 200.\n'
          'Batch 500: out of memory on every GPU. FP32, forward only; repeated frozen input.',fontsize=9)
-fig.subplots_adjust(left=.11,right=.98,bottom=.25,top=.88)
+fig.subplots_adjust(left=.11,right=.98,bottom=.25,top=.83)
 fig.savefig(root/'batch_runtime_outline.png',dpi=180)

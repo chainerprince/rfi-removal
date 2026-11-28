@@ -16,12 +16,13 @@ def main():
     rows=[]
     for feed,section in [('B',baseline['feeds']['B']),('A',baseline['feeds']['A']),('pooled',baseline['pooled'])]:
         for method,values in section['splits']['test']['methods'].items():
-            rows.append(dict(feed=feed,method={'model':'Context CNN','sk':'Spectral kurtosis','bandpass':'Bandpass'}[method],
-                continuous_pixel_ap=values.get('pixel_ap'),binary_score_ap=values.get('binary_score_ap'),
+            rows.append(dict(feed=feed,method={'model':'Global CNN','sk':'Spectral kurtosis','bandpass':'Bandpass'}[method],
+                pixel_ap=values.get('pixel_ap',values.get('binary_score_ap')),
+                score_source='probability scores' if method=='model' else 'flag outputs',
                 precision=values['precision'],recall=values['recall'],false_positive_rate=values['false_positive_rate']))
     b=pd.DataFrame(rows);b.to_csv(root/'synthetic_baseline_table.csv',index=False)
     rows=[]
-    for dataset,key in [('Synthetic test','synthetic_test'),('Real external, matched10','real_external'),
+    for dataset,key in [('Injection test','synthetic_test'),('Real external, matched10','real_external'),
                         ('Real external, all96 secondary','real_external_all96_secondary')]:
         for feed in ['B','A','pooled']:
             v=transfer[key]['pooled'] if feed=='pooled' else transfer[key]['per_feed'][feed]
@@ -40,12 +41,12 @@ def main():
     for ax,metric,title in zip(axes,['precision','recall'],['Precision','Recall']):
         ax.bar(pooled.method,pooled[metric],color=['#2577a9','#d68b35','#709467'])
         ax.set(ylim=(0,1),title=title,ylabel=metric);ax.tick_params(axis='x',rotation=15)
-    fig.suptitle('Synthetic test: deployed operating points (different FPRs)')
+    fig.suptitle('Injection test: operating points (different FPRs)')
     fig.savefig(root/'synthetic_baselines.png',dpi=180);plt.close(fig)
     fig,ax=plt.subplots(figsize=(7,3.8),layout='constrained')
     primary=t[t.dataset!='Real external, all96 secondary'].pivot(index='feed',columns='dataset',values='pixel_ap').reindex(['B','A','pooled'])
     primary.plot.bar(ax=ax,color=['#c77c45','#2577a9'],rot=0)
-    ax.set(ylim=(0,1),ylabel='Pooled valid-pixel AP',xlabel='Feed',title='Identical frozen weights: synthetic versus real')
+    ax.set(ylim=(0,1),ylabel='Pixel AP',xlabel='Feed',title='Global CNN: identical weights on injection and real data')
     ax.legend(title=None);fig.savefig(root/'sim2real.png',dpi=180);plt.close(fig)
     fig,ax=plt.subplots(figsize=(6,3.5),layout='constrained')
     ax.barh(r.gpu,r.median_ms,color='#2577a9');ax.set(xlabel='Median forward latency per polarized image (ms)',title='Batch 1, FP32, TF32 disabled')

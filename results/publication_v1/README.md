@@ -1,6 +1,8 @@
+> This study uses the newer injection dataset (4096×384, two feeds), not the original one-feed v1 synthetic recap. See [original recap](../week_01/synthetic_recap/README.md).
+
 # Frozen-model comparison
 
-Review the executed [week 10 notebook](../../notebooks/week_10/synthetic_baselines_runtime_sim2real.ipynb). The tables and figures use one frozen checkpoint, SHA256 `67871ef79c446ec970521b56ce0dd6b5df771163d1b31fb5a07110b21be39f82`.
+This is the separate injection-model study. The [original synthetic transfer notebook](../../notebooks/week_10/synthetic_to_real.ipynb) uses a different checkpoint; do not mix their results. The tables and figures use one frozen checkpoint, SHA256 `67871ef79c446ec970521b56ce0dd6b5df771163d1b31fb5a07110b21be39f82`.
 
 The CNN has eight convolution layers, row/column feature pooling, and a local-power plus antenna-mean input. It was trained on feed B. Applying the same weights independently to A is cross-polarization transfer. Primary context averages 10 antennas, including the target; normalization uses each image/channel's median and IQR without labels.
 
@@ -19,7 +21,7 @@ Interpret the gap with these limits:
 - Synthetic context antennas have quality flags. No exact real block has matching quality metadata, so real antenna quality is unknown. Deterministic selection matches context count, not guaranteed receiver quality.
 - The prespecified all96 secondary condition lowers real pooled AP to 0.287791. Primary results remain matched10.
 
-`baseline_comparison.json` compares identical valid pixels with the supplied SK and bandpass masks. Only the CNN provides continuous ranking AP; baseline binary-score AP is labelled separately. The CNN cutoff targets FPR ≤ 0.001 on B-feed synthetic validation background pixels and is frozen for both test feeds. Baseline settings retain their own operating points. Pooled test precision/recall/FPR are CNN 0.6668/0.7815/0.001371, SK 0.0143/0.0568/0.013717, and bandpass 0.3328/0.2676/0.001883. These are different FPRs, not a matched-FPR comparison.
+`baseline_comparison.json` compares identical valid pixels with the supplied SK and bandpass masks. All methods are labelled Pixel AP. CNN AP uses probability scores; statistical AP uses flag outputs. The CNN cutoff targets FPR ≤ 0.001 on B-feed synthetic validation background pixels and is frozen for both test feeds. Baseline settings retain their own operating points. Pooled test precision/recall/FPR are CNN 0.6668/0.7815/0.001371, SK 0.0143/0.0568/0.013717, and bandpass 0.3328/0.2676/0.001883. These are different FPRs, not a matched-FPR comparison.
 
 Median forward latency per polarized image is H200 6.085 ms, L40S 9.698 ms, V100 13.171 ms, and P100 23.558 ms. Batch 1, 4096×384 pixels, FP32, TF32 disabled, 20 warmups, 100 synchronized CUDA-event measurements. Loading, normalization, antenna averaging and device transfer are excluded. Detection evaluation preserves its original recorded numerical settings; benchmark inference uses strict FP32.
 
@@ -50,7 +52,7 @@ Use a new output directory; existing results are preserved. Add `--preflight-onl
 
 ## Statistical runtime and related work
 
-The executed [runtime comparison](../../notebooks/week_10/runtime_comparison.ipynb) adds CPU and P100/V100/L40S/H200 measurements of the supplied SK/bandpass implementation. `baseline_runtime_table.csv` retains shared-moment computation, each rule on cached moments, each raw-to-mask path and both methods sharing moments. Raw recording 220 is regenerated exactly, then the stored uint8 representation must reproduce the frozen CNN benchmark input bit for bit. All devices must return the same baseline flags.
+The [runtime protocol](../../docs/runtime_protocol.md) documents CPU and P100/V100/L40S/H200 measurements of the supplied SK/bandpass implementation. `baseline_runtime_table.csv` retains shared-moment computation, each rule on cached moments, each raw-to-mask path and both methods sharing moments. Raw recording 220 is regenerated exactly, then the stored uint8 representation must reproduce the frozen CNN benchmark input bit for bit. All devices must return the same baseline flags.
 
 Statistical latency is per full 96-antenna/two-feed block; `/192` is explicitly amortized throughput, not batch-one latency. CNN timing starts from normalized GPU-resident features and produces dense logits; statistical raw-to-mask timing includes official transfers and produces compact channel flags. These boundaries and output detail differ, so no controlled end-to-end speedup is claimed. See [protocol](../../docs/runtime_protocol.md), [figure](baseline_runtime.png), and [literature references](../../docs/runtime_literature.md). Published U-Net/R-Net results remain separate qualitative context, not reproduced measurements on our dataset.
 
@@ -58,7 +60,7 @@ Rebuild these tables/figure using `python scripts/summarize_baseline_runtime.py`
 
 ## CNN batch scaling
 
-The [runtime notebook](../../notebooks/week_10/runtime_comparison.ipynb), [figure](batch_runtime.png) and [table](batch_runtime_table.csv) compare batches 1/20/50/100/200/500 on the same four GPU families. Same frozen eight-layer weights, native resolution, FP32 and deterministic settings; each successful output is checked against batch one. The repeated frozen image is a compute microbenchmark, not additional test data. All four jobs completed: 12 configurations passed; 12 reached actual GPU memory limits. [Verification](batch_runtime_verification.json) binds the frozen inputs, source and measurement records.
+The [figure](batch_runtime.png) and [table](batch_runtime_table.csv) compare batches 1/20/50/100/200/500 on the same four GPU families. Same frozen eight-layer weights, native resolution, FP32 and deterministic settings; each successful output is checked against batch one. The repeated frozen image is a compute microbenchmark, not additional test data. All four jobs completed: 12 configurations passed; 12 reached actual GPU memory limits. [Verification](batch_runtime_verification.json) binds the frozen inputs, source and measurement records.
 
 | GPU | Batch 1 images/s | Best measured images/s | Best measured batch | Largest successful requested batch |
 |---|---:|---:|---:|---:|

@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "checkpoint_sha256": "cf2168d69d151845f0339c25498090e4b781a1f6464d2c9bea05a72f994523eb",
+  "summary_sha256": "b231324ecee434eeafaf25bd9253cabafd2088bb767681130c6e6100b007ea62",
+  "native_pixels": 207618048,
+  "official_decoder_checked": true,
+  "fixed_normalization_preserved": true,
+  "source_checks": {
+    "all_other_sources_exact": true,
+    "models_runtime_sha256": "d36f58a7abd00f12f508c89c269d322d64713bcad5492bc82bcd14c49bbd1418",
+    "models_repository_sha256": "5ef13569d69c32384241dc9123027df8dcf112bb14d35e1439be4e7430288761",
+    "models_ast_equal": true,
+    "format_difference": "Runtime models.py has one extra trailing blank line; executable syntax is identical."
+  },
+  "metric_check": "Original float64-floor quantization; 65536 bins; pooled precision-recall AP equivalent to reference sklearn weighted AP."
+}

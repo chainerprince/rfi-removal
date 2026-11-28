@@ -19,9 +19,10 @@ Detect interference in native time × frequency power images. Read the notebooks
 | 5 | [Human boxes and pseudo-label learning](notebooks/week_05/weak_pseudo_learning.ipynb) | Date-isolated CNN/U-Net self-training with all-96-antenna context and matched human-only controls. |
 | 8 | [Injection model depth](notebooks/week_08/injection_model_depth.ipynb) | Supplied 2/4/8-layer full-resolution CNN comparison, width 16, three seeds, feed B; validation only. |
 | 9 | [Larger models and pseudo-label continuation](notebooks/week_09/weak_capacity_learning.ipynb) | Wider/deeper axial CNN/U-Net with fixed data; best-teacher versus sequential-student learning and human-only controls. |
-| 10 | [Frozen synthetic baselines and transfer](notebooks/week_10/synthetic_baselines_runtime_sim2real.ipynb) | Eight-layer reference on synthetic and 132 real frames. |
-| 10 | [Runtime comparison](notebooks/week_10/runtime_comparison.ipynb) | CPU and four GPU types; statistical and CNN timing boundaries. |
+| 10 | [Original synthetic-to-real transfer](notebooks/week_10/synthetic_to_real.ipynb) | Original Global CNN on synthetic data and 132 real frames. |
 | 10 | [Context-controlled depth and transfer](notebooks/week_10/context_depth_transfer.ipynb) | Validation-selected 2/4/8-layer comparison and frozen-weight transfer. |
+
+The original synthetic **Global CNN** is [global_cnn.py](src/cs163_rfi/global_cnn.py): the no-skip width-8 encoder/decoder with row/column feature pooling, logit pooling and aligned ten-antenna mean power. `make_global_input` produces local-power and antenna-mean channels for the same X polarization; labels remain local. Separate fixed normalization statistics come from clean training recordings. This is distinct from the later injection-trained eight-layer model. Historical Global CNN Pixel AP is 0.8137 validation and 0.9004 test; the presentation outline contains the figures.
 
 ## Run
 
@@ -61,9 +62,13 @@ dataset. With robust per-image normalization, adding both context components
 raised validation pixel AP from `0.0377` to `0.6291` in the matched single-seed
 comparison. This is a validation result, not a new held-out test estimate.
 
-## Synthetic-to-real evaluation
+## Original synthetic-to-real transfer
 
-The [publication study](notebooks/week_10/synthetic_baselines_runtime_sim2real.ipynb) compares a frozen injection-trained model against SK and
+The [transfer notebook](notebooks/week_10/synthetic_to_real.ipynb) uses the original synthetic Global CNN checkpoint (`cf2168…523eb`), not the injection-trained model. Historical validation/test Pixel AP is 0.8137/0.9004; newly measured all-132 real Pixel AP is 0.3099 with all96 context and 0.2907 with matched10 context. Weights and fixed training normalization are preserved. See [details](results/original_synthetic_transfer/README.md).
+
+## Separate injection-to-real evaluation
+
+The [separate injection study](results/publication_v1/README.md) compares a frozen injection-trained model against SK and
 bandpass baselines and measures inference runtime by GPU type. The same weights
 are evaluated on synthetic test masks and all 132 usable human-annotated real
 images, without training on those human labels. The model was trained on feed B;
@@ -87,7 +92,7 @@ Median FP32 model-forward runtime at batch size one is `23.56 ms` on P100,
 exclude loading, preprocessing and host/device transfer; consult the study for
 the measured tensor shape and protocol.
 
-The [runtime comparison](notebooks/week_10/runtime_comparison.ipynb) adds the official SK/bandpass stages and [published reference timings](docs/runtime_literature.md). Statistical full-block and amortized throughput measurements are distinguished from CNN batch-one forward latency.
+The [runtime protocol](docs/runtime_protocol.md) adds the official SK/bandpass stages and [published reference timings](docs/runtime_literature.md). Statistical full-block and amortized throughput measurements are distinguished from CNN batch-one forward latency.
 
 ## Follow-up experiments
 

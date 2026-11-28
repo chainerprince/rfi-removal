@@ -1,10 +1,13 @@
-# Presentation outline and experiment queue
+# Presentation outline
 
-## Recap
+## Recap: original synthetic dataset
 
-1. **Synthetic detection:** frozen contextual CNN versus supplied SK and bandpass. Explain per-row/per-column global feature pooling and same-feed antenna-mean input. Show `results/publication_v1/synthetic_baselines.png`; report precision, recall and FPR together. Statistical masks have binary-score AP, unlike CNN ranking AP.
-2. **Runtime:** show `results/publication_v1/gpu_runtime.png` for P100/V100/L40S/H200. Batch-one forward latency excludes preprocessing, antenna averaging and data transfer. Add the planned SK/bandpass timing measurements with their raw-moment and flagging stages identified. Keep [published ML runtime references](runtime_literature.md) in a separate qualitative comparison with original hardware and units; do not claim an external method was benchmarked on our task.
-3. **Same-weights transfer:** show `results/publication_v1/sim2real.png`. Synthetic pooled pixel AP 0.7598 versus all-132 real AP 0.4028; show feeds separately. B is the training feed, A is transfer. Disclose coarse box labels and source-event overlap.
+1. **Detection performance:** reuse `axial_context_antenna_average/final_comparison.csv` and the earlier Global CNN study. Original v1 has ten antennas, one X feed and 4096×128 images. Compare the combined row/column pooling plus antenna-mean model against SK and bandpass. Validation/test Pixel AP: Global CNN 0.8137/0.9004, SK 0.01849/0.04250, bandpass 0.24410/0.51333. Global CNN scores are reused; missing fixed statistical test counts were evaluated without retraining the CNN. CNN AP uses probability scores; baselines use flag outputs. Validation has 60 recordings and test 40, with all ten antennas in their assigned split.
+2. **Inference runtime:** use the same historical Global CNN checkpoint, original-v1 native inputs and statistical methods. Show simple figures for batch-one latency and batches 1/20/50/100/200/500. Native statistical blocks contain ten images, not 192. GPU statistical adapters must match supplied CPU masks exactly. Report timing boundaries and memory failures outside the figure. No extra notebook.
+
+## Later experiments: injection and unlabelled datasets
+
+3. **Original synthetic-to-real transfer:** the original Global CNN weights give validation/test Pixel AP 0.8137/0.9004 and all-132 real Pixel AP 0.3099 (all96), or 0.2907 with matched10 context. Same checkpoint and fixed normalization, no resizing; coarse box labels differ from synthetic truth. Separate injection-trained depth results remain later studies.
 
 ## Last week's results
 
@@ -14,7 +17,7 @@
 
 ## This week's study
 
-7. **Injection-trained transfer (Lei):** corrected contextual depth comparison is complete. Two layers win synthetic validation (0.6548), but reach only 0.7460 synthetic-test / 0.2336 real AP. The eight-layer reference reaches 0.7598 / 0.4028. Weights are frozen within each comparison; the model was selected without test scores. Never select the depth on human AP.
+7. **Injection-trained transfer (Lei):** corrected contextual depth comparison is complete. Two layers win injection validation (0.6548), but reach only 0.7460 injection-test / 0.2336 real AP. The eight-layer reference reaches 0.7598 / 0.4028. Weights are frozen within each comparison; the model was selected without test scores. Never select the depth on human AP.
 8. **Training on AI-labeled data (Prince/Selina):** pending dataset delivery. Compare a small predeclared architecture grid, including depth/capacity, with context and normalization fixed. Use source-isolated AI train/validation groups; reserve all 132 human images for external evaluation and report annotation provenance.
 9. **Added model diversity:** lower-priority controlled continuation experiment. Compare the existing two-model consensus with a genuinely different teacher. Use the historical human training/validation/test protocol; its 33 test images, not all 132, are held out when human labels train the model. Compare intersection and union with ignored uncertain pixels and matched training budgets.
 
