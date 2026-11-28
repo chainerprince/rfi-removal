@@ -34,7 +34,7 @@ NAME = _setting("RFI_NAME")
 DATA_DIR = Path(_setting("RFI_DATA_DIR")).expanduser()
 CHECKPOINTS_ROOT = Path(_setting("RFI_CHECKPOINTS_ROOT")).expanduser()
 CHECKPOINT_DIR = CHECKPOINTS_ROOT / NAME  # your .pt files; mirrors the layout of results/
-RESULTS_DIR = REPO_ROOT / "results"  # metrics and plots, committed to git
+RESULTS_DIR = REPO_ROOT / "results"  # generated local metrics and plots; ignored by Git
 
 
 def _optional_path(key):

@@ -6,7 +6,7 @@
 
 The previous weak learner already used **two teachers, CNN and U-Net**. Both had row/column global context, all-96-antenna mean input, separate feed outputs and a shared frozen human-data protocol. It was not a single-model experiment. See [week 5](../notebooks/week_05/weak_pseudo_learning.ipynb) and [week 9](../notebooks/week_09/weak_capacity_learning.ipynb).
 
-The original smaller-model protocol did not improve validation-selected performance over matched human-only continuation. Larger teachers produced positive CNN test point differences under both continuation rules, but not for U-Net; all four paired date-bootstrap intervals included zero. See [selected results](../results/weak_capacity_v1/selected_comparison.csv). Lack of new information, correlated errors, pseudo-label quality, optimization and limited validation dates are competing explanations; stagnation alone does not establish its cause.
+Lack of new information, correlated errors, pseudo-label quality, optimization and limited validation dates are competing explanations for stagnation. A comparison must separate actual students from retained teachers and use matched human-only controls. Generated comparisons are private outputs, not repository artifacts.
 
 Existing implementation:
 

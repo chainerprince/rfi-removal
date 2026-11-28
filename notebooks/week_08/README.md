@@ -1,6 +1,6 @@
 # Injection-data model-depth experiment
 
-[injection_model_depth.ipynb](injection_model_depth.ipynb) retains the supplied notebook's model/training implementation and defaults to reviewing saved results. Its original reference file is preserved unchanged in the ignored `executed_notebooks/` folder. Aggregate metrics and curves live in `results/injection_depth_v1`; private weights, manifests and per-image diagnostics remain outside the repository.
+[injection_model_depth.ipynb](injection_model_depth.ipynb) retains the supplied notebook's model/training implementation and defaults to reviewing saved results. Its original reference file is preserved unchanged in the ignored `executed_notebooks/` folder. Generated aggregate metrics and curves live in ignored local `results/injection_depth_v1`. Restore the private result bundle before reviewing a saved run; weights, manifests and per-image diagnostics are also external.
 
 The main grid is exactly three plain CNNs, with 2, 4 or 8 padded 3×3 convolutions plus a 1×1 output head, width 16, ReLU, no pooling, and one feed per input. This run uses feed B (pol 0), all good retained antennas, full 4096×384 resolution, and seeds 163/164/165. Parameter counts are 2,497 / 7,137 / 16,417; nominal receptive fields are 5×5 / 9×9 / 17×17. Depth changes both parameter count and receptive field. These are not the earlier encoder–decoder injection CNN or the axial-context weak-label models.
 

@@ -37,7 +37,7 @@ def load_frozen(checkpoint, metadata, device='cpu'):
 
 
 def load_results(path=None):
-    """Read the clean aggregate report; the default needs no data or checkpoint."""
+    """Read a locally generated aggregate report, checking model and cohort identity."""
     file=Path(path) if path is not None else paths.RESULTS_DIR/'original_synthetic_transfer/transfer_summary.json'
     if file.is_dir(): file=file/'transfer_summary.json'
     result=json.loads(file.read_text())

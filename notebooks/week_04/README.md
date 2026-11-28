@@ -1,6 +1,6 @@
 # Real-data two-polarisation scaling
 
-All five runs are complete and independently verified. See the [results table and checks](../../results/real_polarisation_scaling/README.md) or open `two_polarisation_scaling.ipynb` to review them.
+`two_polarisation_scaling.ipynb` implements paired-feed dataset scaling. Restore its private result bundle under local `results/real_polarisation_scaling` to review a saved run; metrics and figures are not committed.
 
 The supplied new-dataset tutorial is [starter_real_data.ipynb](starter_real_data.ipynb). Open this tracked notebook locally and connect Jupyter or VS Code to an authenticated HPC Jupyter server so the dataset stays on HPC. Select the environment with the installed `cs163_rfi` and `dsa110_rfi` packages; configure paths in `.env` and run from the first cell. Executed outputs and connection credentials stay outside Git.
 
@@ -38,7 +38,7 @@ Use `slurm/run_real_scaling.sh` with the private experiment runtime and `.env`/e
 
 The injected test is a held-out development test. Generalization to naturally occurring RFI must later be measured on the separately hand-labelled real frames, with a definition that accounts for bounding-box rather than exact pixel truth.
 
-The notebook defaults to reviewing saved results. If `RFI_INJECTION_DATA_DIR` is unset, it reads `protocol_summary.json` so raw observations are unnecessary for review. Set the data path to prepare or train; full image identities and source inventories remain with the private HPC experiment.
+Saved-result review requires the external `protocol_summary.json` and metrics bundle. Raw observations are unnecessary for that review. Set the data path to prepare or train; full image identities and source inventories remain with the private HPC experiment.
 
 ## Where to read the implementation
 
@@ -54,4 +54,4 @@ The notebook defaults to reviewing saved results. If `RFI_INJECTION_DATA_DIR` is
 
 Run the scientific checks with `python tests/test_real_scaling.py`. Audit all completed results with `python scripts/real_scaling/verify_results.py --require-all`; generate the final comparison with `python scripts/real_scaling/plot_results.py`.
 
-For queue backfill, `slurm/run_real_scaling_size.sh` runs one size from `RFI_TRAIN_SIZE`. Submit distinct sizes as separate jobs; their checkpoint and result directories are independent. Aggregate and verify only after all five finish. Hardware/package metadata is stored per allocation so parallel runs do not overwrite provenance. The overnight controller uses an absolute 08:45 Pacific cutoff and scheduler deadlines; interrupted jobs retain checkpoints for resumption.
+For queue backfill, `slurm/run_real_scaling_size.sh` runs one size from `RFI_TRAIN_SIZE`. Submit distinct sizes as separate jobs; their checkpoint and result directories are independent. Aggregate and verify only after all five finish. Hardware/package metadata is stored per allocation so parallel runs do not overwrite provenance. Interrupted jobs retain checkpoints for resumption; configure allocation deadlines for the current run.

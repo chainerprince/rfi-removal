@@ -1,7 +1,0 @@
-{
-  "passed": true,
-  "trials_verified": 9,
-  "per_sample_family_background_counts_match_histograms": true,
-  "precision_recall_fpr_reproduced": true,
-  "test_evaluated": false
-}

@@ -19,3 +19,6 @@ condaenv.*.requirements.txt
 *.sqlite-shm
 .ipynb_checkpoints/
 .DS_Store
+
+# Generated experiment results remain local; figures are shared in the outline.
+/results/

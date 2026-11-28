@@ -52,7 +52,7 @@ from cs163_rfi import paths
 
 paths.DATA_DIR         # the dataset
 paths.CHECKPOINT_DIR   # your checkpoint folder: RFI_CHECKPOINTS_ROOT / RFI_NAME
-paths.RESULTS_DIR      # results/ in the repo
+paths.RESULTS_DIR      # ignored local results/ folder
 ```
 
 ## Where things live
@@ -78,7 +78,7 @@ Inside the repo:
 | `vendor/dsa110/` | Code copied from the DSA-110 telescope project. Don't edit it. |
 | `notebooks/` | Weekly experiments in numbered folders; originals in `archive/` |
 | `slurm/` | Scripts that run the notebooks as jobs on the HPC |
-| `results/` | Outputs we keep: metrics (CSV/JSON) and plots |
+| `results/` | Ignored local metrics, histories and figures; stored separately from Git. |
 | `assets/` | Images used in the notebooks |
 
 These are created when you run things and are not in git: `.conda/` (the
@@ -87,7 +87,7 @@ job has run them).
 
 ### Results vs. checkpoints
 
-Metrics, plots and training history go in `results/` and are committed.
+Metrics, plots and training history go in the ignored local `results/` directory. Keep durable copies in private project storage; do not commit them.
 Checkpoints (`*.pt`) are too big for git, so they go in your checkpoint folder
 instead, at the same relative path. For example, the checkpoint for
 `results/runs/<grid>/<trial>/` is
@@ -112,11 +112,11 @@ change what you need to.
 
 ## What to commit
 
-**Do commit:** code, notebooks, `environment.yml`, and small result files (CSV, JSON, PNG).
+**Do commit:** implementation, output-free notebooks, environment definitions and concise usage documentation.
 
-**Don't commit:** `.env`, `.conda/`, `logs/`, `executed_notebooks/`, or model
+**Don't commit:** `.env`, `.conda/`, `logs/`, `results/`, `executed_notebooks/`, datasets or model
 checkpoints (`*.pt`). `.gitignore` already skips these. Run `git status` before
-every commit to make sure.
+every commit to make sure. Clear notebook outputs and execution counts before staging. Saved-result review cells require the corresponding external result bundle; a fresh checkout does not include it.
 
 Pull before you start working. Make your changes on a branch and open a pull
 request into `master`.
