@@ -18,3 +18,11 @@ Report full-block latency first. Dividing by **192 polarized antenna images** is
 Per-image latency alone does not establish real-time operation for the whole array. That claim requires the complete pipeline's sustained throughput across all required antenna/feed images relative to the block arrival rate. CNN full-array batching and end-to-end throughput were not measured here.
 
 Use `slurm/benchmark_baselines.sh` on a CPU allocation (`RFI_BASELINE_RUNTIME_DEVICE=cpu`) or requested GPU allocation (`cuda`), with the same frozen model-input artifact and recipe. Never use the older v1 vendored statistical implementation for this study. The required external v2 kit remains pinned by its source fingerprint; no raw voltage arrays are committed.
+
+## CNN batch scaling
+
+`slurm/benchmark_batch_inference.sh` runs batches 1, 20, 50, 100, 200 and 500 on each of the same four GPU families. Each size starts in a fresh process, with the identical frozen eight-layer checkpoint and normalized native-resolution input, FP32, TF32 disabled and deterministic settings. The input image is repeated into a contiguous batch before timing; this isolates hardware throughput rather than introducing new observations. Twenty warmups precede 100 synchronized CUDA-event forward measurements. All output images must match single-image logits within absolute/relative tolerance 0.0001. An actual CUDA out-of-memory error is reported without substituting a smaller batch, resolution or precision.
+
+Report median/p95 batch latency, median batch time divided by batch size, images/second and peak allocated GPU memory. The per-image quotient is amortized compute time, not latency for a user waiting for a batch to fill. Disk, preprocessing, antenna averaging, device transfers and batching wait remain excluded. Compare batch gains against batch one measured in the same allocation; hardware load and board variants can differ from the earlier single-image run. Statistical throughput remains a separately measured pipeline and produces coarser flags. Larger CNN batches alone do not establish an end-to-end speed advantage or real-time array throughput.
+
+Rebuild aggregate figures with `python scripts/summarize_batch_runtime.py` after all four hardware sweeps complete. The runtime notebook displays every requested size, including memory failures.

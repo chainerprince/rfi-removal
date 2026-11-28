@@ -55,3 +55,18 @@ The executed [runtime comparison](../../notebooks/week_10/runtime_comparison.ipy
 Statistical latency is per full 96-antenna/two-feed block; `/192` is explicitly amortized throughput, not batch-one latency. CNN timing starts from normalized GPU-resident features and produces dense logits; statistical raw-to-mask timing includes official transfers and produces compact channel flags. These boundaries and output detail differ, so no controlled end-to-end speedup is claimed. See [protocol](../../docs/runtime_protocol.md), [figure](baseline_runtime.png), and [literature references](../../docs/runtime_literature.md). Published U-Net/R-Net results remain separate qualitative context, not reproduced measurements on our dataset.
 
 Rebuild these tables/figure using `python scripts/summarize_baseline_runtime.py` after the five verified reports are present under `baseline_runtime/`. Full reruns use `slurm/benchmark_baselines.sh` with the pinned recipe/backgrounds and CNN-input fingerprint described in the protocol.
+
+## CNN batch scaling
+
+The [runtime notebook](../../notebooks/week_10/runtime_comparison.ipynb), [figure](batch_runtime.png) and [table](batch_runtime_table.csv) compare batches 1/20/50/100/200/500 on the same four GPU families. Same frozen eight-layer weights, native resolution, FP32 and deterministic settings; each successful output is checked against batch one. The repeated frozen image is a compute microbenchmark, not additional test data. All four jobs completed: 12 configurations passed; 12 reached actual GPU memory limits. [Verification](batch_runtime_verification.json) binds the frozen inputs, source and measurement records.
+
+| GPU | Batch 1 images/s | Best measured images/s | Best measured batch | Largest successful requested batch |
+|---|---:|---:|---:|---:|
+| P100 | 42.34 | 42.34 | 1 | 20 |
+| V100 | 75.92 | 76.88 | 20 | 20 |
+| L40S | 102.16 | 102.16 | 1 | 50 |
+| H200 | 164.62 | 172.08 | 200 | 200 |
+
+H200 gains about 4.5% throughput; batch 50 already reaches 171.97 images/s with 24.04 GiB peak allocated memory, versus 172.08 images/s and 96.15 GiB at batch 200. V100 gains about 1.3%; larger batches do not improve P100/L40S throughput here. All four GPUs run out of memory at batch 500. These are single-allocation timing measurements, not statistical evidence that tiny timing differences generalize. Larger successful sizes are requested values, not an exhaustive search for maximum capacity.
+
+Timings exclude preprocessing, transfers and batching wait. Statistical results still use their own full-block pipeline and coarser flags; batching does not establish a controlled end-to-end speed advantage. Rebuild with `python scripts/summarize_batch_runtime.py`; run new GPU measurements with `slurm/benchmark_batch_inference.sh` and a fresh output folder.
