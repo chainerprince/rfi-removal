@@ -22,7 +22,7 @@ Detect interference in native time × frequency power images. Read the notebooks
 | 10 | [Original synthetic-to-real transfer](notebooks/week_10/synthetic_to_real.ipynb) | Original Global CNN on synthetic data and 132 real frames. |
 | 10 | [Context-controlled depth and transfer](notebooks/week_10/context_depth_transfer.ipynb) | Validation-selected 2/4/8-layer comparison and frozen-weight transfer. |
 
-The original synthetic **Global CNN** is [global_cnn.py](src/cs163_rfi/global_cnn.py): the no-skip width-8 encoder/decoder with row/column feature pooling, logit pooling and aligned ten-antenna mean power. `make_global_input` produces local-power and antenna-mean channels for the same X polarization; labels remain local. Separate fixed normalization statistics come from clean training recordings. This is distinct from the later injection-trained eight-layer model. Historical Global CNN Pixel AP is 0.8137 validation and 0.9004 test; the presentation outline contains the figures.
+The original synthetic **Global CNN** is [global_cnn.py](src/cs163_rfi/global_cnn.py): the no-skip width-8 encoder/decoder with row/column feature pooling, logit pooling and aligned ten-antenna mean power. `make_global_input` produces local-power and antenna-mean channels for the same X polarization; labels remain local. Separate fixed normalization statistics come from clean training recordings. This is distinct from the later injection-trained eight-layer model. Global CNN Pixel AP is 0.8912 train, 0.8137 validation and 0.9004 test; the presentation outline contains the figures.
 
 ## Run
 

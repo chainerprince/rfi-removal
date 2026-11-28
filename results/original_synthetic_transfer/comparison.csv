@@ -1,4 +1,5 @@
 dataset,feed,context_antennas,pixel_ap
+Synthetic train,X,10,0.8911766169900438
 Synthetic validation,X,10,0.8136752436019359
 Synthetic test,X,10,0.900366957839281
 Real,B,96,0.37183645508785657
