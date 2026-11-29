@@ -85,7 +85,7 @@
     "gpu_memory_runtime_and_storage_estimate_accepted"
   ],
   "data": {
-    "ai_label_root": "/resnick/groups/mlprojects/rfi-removal-project/cs163-rfi-dsa110-v2.0/data/python-annotated-200",
+    "ai_label_root": "/resnick/groups/mlprojects/rfi-removal-project/cs163-rfi-dsa110-v2.0/data/unlabelled-200-v3/python-annotated",
     "train_validation_ratio": [
       0.8,
       0.2
@@ -97,10 +97,10 @@
     "format_and_provenance": "verified_native_frame_mapping_and_deterministic_RGB_heuristic",
     "label_format": "inclusive_integer_boxes_from_rendered_RGB_heuristics",
     "human_source_block_exclusion": true,
-    "human_source_event_exclusion": false,
-    "shared_event_limitation": "AI and human cohorts can share events; source blocks and exact frames are disjoint.",
-    "expected_ai_frames_after_exclusion": 131,
-    "expected_train_frames": 105,
-    "expected_validation_frames": 26
+    "human_source_event_exclusion": true,
+    "shared_event_limitation": "Corrected v3 cohort has no exact-frame, source-block or source-event overlap with human evaluation.",
+    "expected_ai_frames_after_exclusion": 200,
+    "expected_train_frames": 160,
+    "expected_validation_frames": 40
   }
 }

@@ -4,9 +4,9 @@ Compare depth, width and skip connections while keeping the data, optimization a
 
 ## Data and labels
 
-The supplied labels are under `/resnick/groups/mlprojects/rfi-removal-project/cs163-rfi-dsa110-v2.0/data/python-annotated-200`. They are deterministic vertical/horizontal box detections on rendered RGB images, not LLM predictions. Their integer box endpoints are inclusive; human boxes retain their separate exclusive-upper-bound convention.
+The supplied labels are under `/resnick/groups/mlprojects/rfi-removal-project/cs163-rfi-dsa110-v2.0/data/unlabelled-200-v3/python-annotated`. They are deterministic vertical/horizontal box detections on rendered RGB images, not LLM predictions. Their integer box endpoints are inclusive; human boxes retain their separate exclusive-upper-bound convention.
 
-Exclude 69 AI frames sharing raw source blocks with the human cohort. The remaining 131 frames use one seeded observing-date split: 105 training and 26 validation. Dates and events are disjoint between those splits. Reserve all 132 human-labelled frames for final evaluation. Some AI and human source events overlap, so this is not an unseen-event benchmark. Pixels outside automated boxes are weak negatives, not confirmed clean pixels.
+The corrected v3 cohort contains 200 labelled frames with no exact-frame, source-block or source-event overlap with the 132 human evaluation frames. Use the frozen seeded observing-date split: 160 training and 40 validation frames. Two pairs have both feeds annotated, giving 198 distinct block/antenna inputs; their separate feed labels remain in the same split. Pixels outside automated boxes are weak negatives, not confirmed clean pixels.
 
 ## Fixed method
 
@@ -30,9 +30,13 @@ Configure the repository environment and its three required `RFI_*` path setting
 
 ```bash
 python -m cs163_rfi.ai_label_audit \
-  --kit-root "$RFI_AI_KIT" --human-data "$RFI_AI_HUMAN" --output "$RFI_AI_ROOT/audit"
+  --kit-root "$RFI_AI_KIT" --human-data "$RFI_AI_HUMAN" --output "$RFI_AI_ROOT/audit" \
+  --frames-root "$RFI_AI_KIT/data/unlabelled-200-v3" \
+  --annotation-root "$RFI_AI_KIT/data/unlabelled-200-v3/python-annotated"
 python -m cs163_rfi.ai_label_prepare \
-  --kit-root "$RFI_AI_KIT" --human-data "$RFI_AI_HUMAN" --output "$RFI_AI_ROOT/data"
+  --kit-root "$RFI_AI_KIT" --human-data "$RFI_AI_HUMAN" --output "$RFI_AI_ROOT/data" \
+  --frames-root "$RFI_AI_KIT/data/unlabelled-200-v3" \
+  --annotation-root "$RFI_AI_KIT/data/unlabelled-200-v3/python-annotated" --expected-retained 200
 ```
 
 The auditor reproduces labels, renders and native decoding. Preparation checks complete source fingerprints, cross-cohort raw-byte aliases, mask alignment and the frozen split before writing `data/protocol.json`. It never modifies the supplied data.

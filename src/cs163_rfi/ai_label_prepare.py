@@ -55,11 +55,13 @@ def save_record(output, row, features, target, valid):
                 valid_pixels=[int(valid[p].sum()) for p in (0, 1)])
 
 
-def prepare(kit_root, human_data, output):
+def prepare(kit_root, human_data, output, *, frames_root=None, annotation_root=None, expected_retained=131):
     kit_root, human_data, output = map(Path, (kit_root, human_data, output))
     if output.exists(): raise FileExistsError('Use a new private cache folder.')
-    manifest_file = kit_root / 'data/unlabelled-200-v2/manifest.json'
-    boxes_file = kit_root / 'data/python-annotated-200/boxes.json'
+    frames_root = Path(frames_root) if frames_root is not None else kit_root / 'data/unlabelled-200-v2'
+    annotation_root = Path(annotation_root) if annotation_root is not None else kit_root / 'data/python-annotated-200'
+    manifest_file = frames_root / 'manifest.json'
+    boxes_file = annotation_root / 'boxes.json'
     human_file = human_data / 'protocol_private.json'
     if sha256(human_file) != HUMAN_PROTOCOL_SHA: raise ValueError('Frozen human cohort differs.')
     source_files = [manifest_file, boxes_file, human_file,
@@ -87,8 +89,8 @@ def prepare(kit_root, human_data, output):
     human_frames = {(r['block'], r['antenna'], label['pol']) for r in human_rows for label in r['labels']}
     if len(human_rows) != 132 or len(human_frames) != 132: raise ValueError('Require all 132 human frames.')
     retained = [f for f in frames if f['block_id'] not in human_blocks]
-    if len(retained) != 131 or len({(f['block_id'], f['antenna']) for f in retained}) != 131:
-        raise ValueError('Expected the approved 131 block-disjoint paired inputs.')
+    if len(retained) != expected_retained or len({(f['block_id'], f['antenna'], f['pol']) for f in retained}) != expected_retained:
+        raise ValueError('Retained block-disjoint paired input count differs from the declared cohort.')
     if {(f['block_id'], f['antenna'], f['pol']) for f in frames} & human_frames:
         raise ValueError('Unexpected exact AI/human frame overlap.')
     records = [dict(frame_id=f"ai_{f['id']:04d}", block=f['block_id'], source_group=f['utc'][:10]) for f in frames]
@@ -126,7 +128,7 @@ def prepare(kit_root, human_data, output):
         block = f['block_id']; view = weak_data.raw_view(raw_root / (block + '.raw.npy'))
         if block != block_last: mean = weak_data.antenna_mean(view); block_last = block
         local = weak_data.local_power(view, f['antenna'])
-        power_file = kit_root / 'data/unlabelled-200-v2/power' / f"{f['id']:04d}.npy"
+        power_file = frames_root / 'power' / f"{f['id']:04d}.npy"
         power = np.load(power_file, allow_pickle=False)
         if power.dtype != np.uint8 or power.shape != SHAPE or not np.array_equal(power, local[f['pol']]):
             raise ValueError('Automatic frame power/native feed or frequency order differs.')
@@ -180,7 +182,7 @@ def prepare(kit_root, human_data, output):
                     decoder_checks=decoder_checks, split=split,
                     human_frames=132, source_block_disjoint=True,
                     shared_human_source_event_ai_frames=sum(f['block_id'].split('_')[0] in human_events for f in retained),
-                    source_event_disjoint_from_human=False, raw_array_sha256=raw_array_hashes)
+                    source_event_disjoint_from_human=not any(f['block_id'].split('_')[0] in human_events for f in retained), raw_array_sha256=raw_array_hashes)
     write_json(output / 'protocol.json', protocol)
     write_json(output / 'complete.json', dict(passed=True, protocol_sha256=sha256(output / 'protocol.json'),
                records=len(rows), ai_frames=len(retained), human_frames=132, split_counts=split['frame_counts']))
@@ -192,4 +194,7 @@ if __name__ == '__main__':
     p.add_argument('--kit-root', type=Path, required=True)
     p.add_argument('--human-data', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
-    a = p.parse_args(); prepare(a.kit_root, a.human_data, a.output)
+    p.add_argument('--frames-root', type=Path)
+    p.add_argument('--annotation-root', type=Path)
+    p.add_argument('--expected-retained', type=int, default=131)
+    a = p.parse_args(); prepare(a.kit_root, a.human_data, a.output, frames_root=a.frames_root, annotation_root=a.annotation_root, expected_retained=a.expected_retained)

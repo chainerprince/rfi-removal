@@ -95,14 +95,16 @@ def official_checks(kit_root, frames):
     return records, digest(domains.__file__)
 
 
-def audit(kit_root, human_data, output, *, workers=4, expected_frames=200):
+def audit(kit_root, human_data, output, *, workers=4, expected_frames=200, frames_root=None, annotation_root=None):
     """Write both audit reports to a new private output folder; never export data."""
     from .weak_data import raw_view, local_power
     kit_root, human_data, output = map(Path, (kit_root, human_data, output))
     if output.exists(): raise FileExistsError('Use a new private audit folder.')
     if workers < 1 or expected_frames < 1: raise ValueError('Positive worker/frame counts required.')
-    manifest_file = kit_root / 'data/unlabelled-200-v2/manifest.json'
-    boxes_file = kit_root / 'data/python-annotated-200/boxes.json'
+    frames_root = Path(frames_root) if frames_root is not None else kit_root / 'data/unlabelled-200-v2'
+    annotation_root = Path(annotation_root) if annotation_root is not None else kit_root / 'data/python-annotated-200'
+    manifest_file = frames_root / 'manifest.json'
+    boxes_file = annotation_root / 'boxes.json'
     human_file = human_data / 'protocol_private.json'
     generator = kit_root / 'scripts/annotate_rfi-v1.py'
     frame_generator = kit_root / 'scripts/make_frames.py'
@@ -142,7 +144,7 @@ def audit(kit_root, human_data, output, *, workers=4, expected_frames=200):
         raw_hash_alias_audit='Compare actual raw-array hashes for both cohorts during cache preparation; AI and historical human declared hashes use different container conventions.')
     for index, frame in enumerate(frames):
         name = f"{frame['id']:04d}.png"
-        power = np.load(kit_root / 'data/unlabelled-200-v2/power' / name.replace('.png', '.npy'), allow_pickle=False)
+        power = np.load(frames_root / 'power' / name.replace('.png', '.npy'), allow_pickle=False)
         if power.shape != (4096, 384) or power.dtype != np.uint8:
             raise ValueError('Unexpected native power shape or dtype.')
         if hashlib.sha256(power.tobytes()).hexdigest() != frame['power_sha256']:
@@ -162,7 +164,7 @@ def audit(kit_root, human_data, output, *, workers=4, expected_frames=200):
             raise ValueError('Source PNG differs from native power rendering or orientation.')
         validate_boxes(boxes[name]); drawn = source.copy(); painter = ImageDraw.Draw(drawn)
         for box in boxes[name]: painter.rectangle(box['box'], outline=_GENERATOR.RED, width=2)
-        with Image.open(kit_root / 'data/python-annotated-200' / name) as annotated:
+        with Image.open(annotation_root / name) as annotated:
             if not np.array_equal(np.asarray(annotated.convert('RGB')), np.asarray(drawn)):
                 raise ValueError('Annotated image does not match its supplied inclusive boxes.')
         if index % 20 == 0: print('Native power/render/overlay verified', index + 1, flush=True)
@@ -197,7 +199,9 @@ if __name__ == '__main__':
     parser.add_argument('--kit-root', type=Path, required=True)
     parser.add_argument('--human-data', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--frames-root', type=Path)
+    parser.add_argument('--annotation-root', type=Path)
     parser.add_argument('--workers', type=int, default=4)
     args = parser.parse_args()
-    result = audit(args.kit_root, args.human_data, args.output, workers=args.workers)
+    result = audit(args.kit_root, args.human_data, args.output, workers=args.workers, frames_root=args.frames_root, annotation_root=args.annotation_root)
     print('Audit complete:', result['frames'], 'frames; all native/render/label checks passed.', flush=True)
