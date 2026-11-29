@@ -117,9 +117,17 @@ class Checks(unittest.TestCase):
             self.assertFalse(controller.job_state('123')['successful'])
         # Recover a submission that reached Slurm before its local state was persisted.
         args = SimpleNamespace(run=self.run)
-        with patch.object(controller.subprocess, 'run', side_effect=[response('123_0|\n123_1|'), response('')]) as calls:
-            self.assertEqual(controller.submit(args, 'train', phase='screen', names=['a', 'b']), '123')
+        aliases = ''.join(f'123_{index}|\n' for index in range(8))
+        with patch.object(controller.subprocess, 'run',
+                          side_effect=[response(aliases), response('123_[4-7%2]\n')]) as calls:
+            self.assertEqual(controller.submit(args, 'train', phase='screen', names=list('abcdefgh')), '123')
             self.assertEqual(calls.call_count, 2)
+            self.assertIn('--format=JobID', calls.call_args_list[0].args[0])
+            self.assertNotIn('--format=JobIDRaw', calls.call_args_list[0].args[0])
+        with patch.object(controller.subprocess, 'run',
+                          side_effect=[response('123_0|\n456_0|'), response('')]):
+            with self.assertRaisesRegex(ValueError, 'Multiple matching Slurm jobs'):
+                controller.submit(args, 'train', phase='screen', names=['a', 'b'])
         self.run.mkdir()
         args = SimpleNamespace(run=self.run, protocol=self.protocol, plan=self.plan,
                                checkpoints=self.checkpoints, repo=file.parents[1], python=Path(sys.executable),

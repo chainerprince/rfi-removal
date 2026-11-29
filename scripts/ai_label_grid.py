@@ -41,9 +41,11 @@ def submit(args, action, *, phase=None, names=None):
     token = hashlib.sha256(str(args.run).encode()).hexdigest()[:10]
     job_name = f'ai-{token}-{phase or action}'
     existing = subprocess.run(['sacct', '-n', '-X', '-P', '--starttime', 'now-7days',
-                               '--name', job_name, '--format=JobIDRaw'], capture_output=True, text=True)
+                               '--name', job_name, '--format=JobID'], capture_output=True, text=True)
     if existing.returncode: raise RuntimeError('Cannot inspect prior submissions safely.')
-    ids = {line.split('|')[0].split('_')[0] for line in existing.stdout.splitlines() if line.strip()}
+    # Logical array IDs share a parent; JobIDRaw can be a different physical
+    # allocation ID for every task and would falsely identify duplicate jobs.
+    ids = {line.split('|')[0].strip().split('_')[0] for line in existing.stdout.splitlines() if line.strip()}
     live = subprocess.run(['squeue', '-h', '--name', job_name, '-o', '%i'], capture_output=True, text=True)
     if live.returncode: raise RuntimeError('Cannot inspect live submissions safely.')
     ids.update(line.strip().split('_')[0] for line in live.stdout.splitlines() if line.strip())
