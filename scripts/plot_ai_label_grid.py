@@ -29,14 +29,21 @@ def plot(run):
     ax.tick_params(axis='x', labelrotation=30); ax.legend(frameon=False)
     fig.savefig(run/'architecture_grid.png', dpi=180); plt.close(fig)
     names = finalists['candidates']; fig, axes = plt.subplots(2, len(names), figsize=(10, 6), squeeze=False, layout='constrained')
+    histories = {}
+    for candidate in names:
+        with (run/candidate/'history.csv').open() as stream: histories[candidate] = list(csv.DictReader(stream))
+    maximum_epoch = max(int(row['epoch']) for history in histories.values() for row in history)
+    losses = [float(row[split+'_bce']) for history in histories.values() for row in history for split in ('train', 'validation')]
     for column, candidate in enumerate(names):
-        with (run/candidate/'history.csv').open() as stream: history = list(csv.DictReader(stream))
-        for row, (metric, label) in enumerate([('pixel_ap', 'Pixel AP'), ('bce', 'BCE')]):
+        history = histories[candidate]
+        for row, (metric, label) in enumerate([('pixel_ap', 'Pixel AP'), ('bce', 'BCE (log scale)')]):
             ax = axes[row, column]
             for split in ['train', 'validation']:
                 ax.plot([int(r['epoch']) for r in history], [float(r[split+'_'+metric]) for r in history], label=split.capitalize())
-            ax.set(xlabel='Epoch', ylabel=label)
+            ax.set(xlabel='Epoch', ylabel=label, xlim=(0, maximum_epoch))
             if row == 0: ax.set(title=name(candidate), ylim=(0, 1))
+            else:
+                ax.set_yscale('log'); ax.set_ylim(min(losses)*.8, max(losses)*1.2)
             ax.legend(frameon=False)
     fig.suptitle('Training and validation'); fig.savefig(run/'learning_curves.png', dpi=180); plt.close(fig)
     candidate = selection['candidates'][0]
