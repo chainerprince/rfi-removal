@@ -164,3 +164,80 @@ def threshold_bootstrap(prepared, multiplicities, batch_size=8, undefined_nan=Fa
         ap=(delta*precision).sum(dim=1)
         out.append(torch.where(tp[:,-1]>0,ap/tp[:,-1],torch.full_like(ap,float("nan") if undefined_nan else 0.)))
     return torch.cat(out)
+
+
+def _scores(values, device=None):
+    x = torch.as_tensor(values, device=device).reshape(-1)
+    if x.dtype == torch.bool:
+        x = x.to(torch.float32)
+    if x.is_complex() or not torch.isfinite(x).all():
+        raise ValueError('scores must be finite real values')
+    return x
+
+
+class StreamingAveragePrecision:
+    """Exact unweighted AP with O(P+C) peak memory and O(K) retained state.
+
+    P positives, K unique positive scores, C maximum negative chunk. Positive
+    sorting costs O(P log P); unsorted negative chunk c costs O(c log c +
+    c log K), presorted costs O(c log K); finalization is O(K). Int64 counts
+    and float64 AP are used; counts must remain below 2**53. Compressed unique
+    bucket indices avoid repeated-index writes/atomics. No-positive AP is zero.
+    """
+    def __init__(self, positive_scores, *, device=None):
+        positive = _scores(positive_scores, device)
+        self.thresholds, counts = torch.unique(positive, sorted=True, return_counts=True)
+        self.positive_counts = counts.to(torch.int64)
+        self.negative_buckets = torch.zeros(self.thresholds.numel()+1, dtype=torch.int64, device=positive.device)
+        self.positive_pixels = positive.numel()
+        self.negative_pixels = 0
+        self.score_dtype = positive.dtype if positive.numel() else None
+        self.device = positive.device
+
+    @classmethod
+    def from_positive_chunks(cls, chunks, *, device=None):
+        """Collect positive chunks only; constructor avoids concatenation copy.
+
+        Use constructor with a single preallocated vector for large P. Device
+        defaults to the first nonempty positive chunk, or CPU for empty input.
+        """
+        parts = [_scores(chunk, device) for chunk in chunks]
+        parts = [part for part in parts if part.numel()]
+        if not parts:
+            return cls(torch.empty(0, dtype=torch.float32, device=device), device=device)
+        if any(part.dtype != parts[0].dtype or part.device != parts[0].device for part in parts):
+            raise ValueError('positive chunks must share dtype and device')
+        return cls(torch.cat(parts), device=device)
+
+    def update_negative(self, negative_scores, *, sorted=False):
+        """Consume a bounded negative chunk; sorted=True asserts ascending order.
+
+        Device copies, when needed, concern this chunk only. Inclusive >= ties
+        follow from right=True buckets, with equality going in bucket i+1.
+        """
+        scores = _scores(negative_scores, self.device)
+        if not scores.numel():
+            return
+        if self.score_dtype is not None and scores.dtype != self.score_dtype:
+            raise ValueError('all nonempty scores must share dtype')
+        if self.score_dtype is None:
+            self.score_dtype = scores.dtype
+        if sorted:
+            if (scores[1:] < scores[:-1]).any():
+                raise ValueError('sorted=True requires ascending scores')
+        else:
+            scores = torch.sort(scores).values
+        buckets = torch.searchsorted(self.thresholds, scores, right=True)
+        unique, counts = torch.unique_consecutive(buckets, return_counts=True)
+        # unique is strictly increasing: exactly one write to each destination.
+        self.negative_buckets[unique] = self.negative_buckets[unique] + counts
+        self.negative_pixels += scores.numel()
+
+    def finalize(self):
+        """Return a float64 torch scalar on target device; calls are repeatable."""
+        if not self.positive_pixels:
+            return torch.zeros((), dtype=torch.float64, device=self.device)
+        tp = torch.cumsum(self.positive_counts.flip(0), 0, dtype=torch.int64)
+        fp = torch.cumsum(self.negative_buckets[1:].flip(0), 0, dtype=torch.int64)
+        precision = tp.to(torch.float64) / (tp + fp).to(torch.float64)
+        return (self.positive_counts.flip(0).to(torch.float64) * precision).sum() / self.positive_pixels
