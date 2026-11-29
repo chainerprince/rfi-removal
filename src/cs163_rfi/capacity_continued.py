@@ -260,7 +260,7 @@ def evaluate_frozen(args):
     if selections[0]['fingerprint']!=frozen['fingerprint']:raise ValueError('Selection recipe differs.')
     for name,digest in protocol['cache_file_sha256'].items():
         if sha256(args.expanded_data/name)!=digest:raise ValueError('Frozen test/training inputs changed.')
-    dataset=HumanDataset(args.expanded_data,protocol,'test')
+    dataset=HumanDataset(args.expanded_data,protocol,'test',allow_test=True)
     if len(dataset)!=33:raise ValueError('Require the unchanged 33-pair test split.')
     batches=make_loader(dataset,SEED+3,args.workers);device=torch.device('cuda');rows=[]
     for record in selections[0]['records']:
