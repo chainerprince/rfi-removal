@@ -76,6 +76,30 @@ class LevelsChecks(unittest.TestCase):
             for key in a['model']:
                 torch.testing.assert_close(a['model'][key],b['model'][key],rtol=0,atol=0)
 
+    def test_plateau_resume_preserves_actual_epoch_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); frame = self.fixture(root)
+            out = root/'training'; out.mkdir()
+            arm = levels.model_arms(2, False)[0]
+            kwargs = dict(frame=frame, out=out, arms=[arm], seed=163,
+                          norm=dict(mean=[0.], std=[1.]),
+                          config=dict(calibration_population='fixture'),
+                          device=torch.device('cpu'), epochs=5,
+                          min_epochs=1, patience=1, min_delta=1e9)
+            first = levels.train_models(**kwargs)
+            self.assertEqual(int(first.iloc[0].epochs_run), 2)
+            self.assertTrue(bool(first.iloc[0].plateau_reached))
+            trial = out/f"{arm['name']}_seed163"
+            before = torch.load(trial/'last.pt', weights_only=False)
+            resumed = levels.train_models(resume=True, **kwargs)
+            after = torch.load(trial/'last.pt', weights_only=False)
+            self.assertEqual(int(resumed.iloc[0].epochs_run), before['epoch'])
+            self.assertEqual(after['history'], before['history'])
+            self.assertEqual(len(pd.read_csv(trial/'history.csv')), before['epoch'])
+            for key in before['model']:
+                torch.testing.assert_close(after['model'][key], before['model'][key],
+                                           rtol=0, atol=0)
+
 
 if __name__ == '__main__':
     unittest.main()

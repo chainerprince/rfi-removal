@@ -568,7 +568,7 @@ def train_models(frame, out, arms, seed, norm, config, device,
                 started -= saved['seconds']
                 if plateau:
                     start_epoch = epochs + 1
-            epoch = start_epoch - 1
+            epoch = history[-1]['epoch'] if history else 0
             for epoch in range(start_epoch, epochs + 1):
                 model.train()
                 total_loss, pixels = 0., 0
