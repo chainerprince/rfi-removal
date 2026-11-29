@@ -241,8 +241,20 @@ def evaluate_frozen(args):
     if recipes[0]!=recipes[1]:raise ValueError('Unrelated policy recipes cannot share a test firewall.')
     if {s['teacher_policy'] for s in selections}!={'best_teacher','latest_student'}:raise ValueError('Require both distinct frozen policies.')
     for root,selection in zip((args.output,args.peer_output),selections):
+        rounds=selection['rounds_completed']
+        if not OUTER['minimum_rounds']<=rounds<=OUTER['max_rounds']:raise ValueError('Incomplete outer study cannot open test data.')
+        if selection['stop_reason'] not in ('validation_plateau','predeclared_round_cap'):raise ValueError('Invalid outer stopping reason.')
+        if selection['stop_reason']=='predeclared_round_cap' and rounds!=OUTER['max_rounds']:raise ValueError('Incomplete outer round cap.')
+        trajectory=selection['trajectory']
+        if [x['round'] for x in trajectory]!=list(range(1,rounds+1)):raise ValueError('Incomplete outer trajectory.')
+        if selection['stop_reason']=='validation_plateau' and not outer_stop(rounds,trajectory[-1]['consecutive_nonimproving_rounds']):raise ValueError('Outer plateau rule not met.')
         keys=[(r['architecture'],r['branch'],r['round']) for r in selection['records']]
         if len(keys)!=len(set(keys)):raise ValueError('Duplicate frozen stage records.')
+        expected={(a,'baseline',0) for a in ARCHITECTURES}|{(a,b,r) for a in ARCHITECTURES for b in ('ssl','control') for r in range(1,rounds+1)}
+        if set(keys)!=expected:raise ValueError('Incomplete frozen stage inventory.')
+        for record in selection['records']:
+            stage=json.loads((root/record['relative']/'result.json').read_text())
+            if stage['fingerprint']!=selection['fingerprint'] or stage['checkpoint_sha256']!=record['checkpoint_sha256']:raise ValueError('Frozen stage identity differs.')
         for a in ARCHITECTURES:
             for round_index in range(1,selection['rounds_completed']+1):
                 stages=[]

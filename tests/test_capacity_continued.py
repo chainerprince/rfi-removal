@@ -128,13 +128,27 @@ class Checks(unittest.TestCase):
             roots=[Path(temp)/'one',Path(temp)/'two']
             for i,root in enumerate(roots):
                 policy='best_teacher' if i==0 else 'latest_student';root.mkdir()
-                (root/'selection_frozen.json').write_text(json.dumps(dict(passed=True,test_used_for_selection=False,fingerprint=str(i),teacher_policy=policy,records=[],rounds_completed=0)))
+                records=[]
+                for a in ('cnn','unet'):
+                    for branch,rounds in [('baseline',[0]),('ssl',range(1,5)),('control',range(1,5))]:
+                        for r in rounds:
+                            relative=f'{a}/{branch}/round_{r:02}';digest=f'{a}-{branch}-{r}'
+                            stage=root/relative;stage.mkdir(parents=True)
+                            (stage/'result.json').write_text(json.dumps(dict(fingerprint=str(i),checkpoint_sha256=digest,epochs=20,optimizer_updates=100*r*20)))
+                            records.append(dict(architecture=a,branch=branch,round=r,relative=relative,checkpoint_sha256=digest))
+                (root/'selection_frozen.json').write_text(json.dumps(dict(passed=True,test_used_for_selection=False,fingerprint=str(i),teacher_policy=policy,records=records,rounds_completed=4,stop_reason='validation_plateau',trajectory=[dict(round=r,consecutive_nonimproving_rounds=3) for r in range(1,5)])))
                 (root/'recipe.json').write_text(json.dumps(dict(fingerprint=str(i),config=dict(teacher_policy=policy),data_sha256='same')))
             args=SimpleNamespace(output=roots[0],peer_output=roots[1],expanded_data=Path(temp))
             with patch.object(module,'HumanDataset',return_value=[]) as dataset,patch.object(module,'setup'),patch.object(module,'freeze_recipe',return_value=(dict(fingerprint='0'),dict(cache_file_sha256={}))),patch.object(module.torch.cuda,'is_available',return_value=True),patch.object(module.torch.cuda,'get_device_name',return_value='NVIDIA H200'),patch.object(module.torch,'__version__','2.6.0+cu126'),patch.object(module.torch.version,'cuda','12.6'),patch.object(module.torch.backends.cudnn,'version',return_value=90501):
                 with self.assertRaisesRegex(ValueError,'unchanged 33'):
                     module.evaluate_frozen(args)
                 dataset.assert_called_once_with(Path(temp),dict(cache_file_sha256={}),'test',allow_test=True)
+            bad=json.loads((roots[0]/'selection_frozen.json').read_text());bad.update(rounds_completed=0,records=[])
+            (roots[0]/'selection_frozen.json').write_text(json.dumps(bad))
+            with patch.object(module,'HumanDataset') as dataset:
+                with self.assertRaisesRegex(ValueError,'Incomplete outer study'):
+                    module.evaluate_frozen(args)
+                dataset.assert_not_called()
 
 
 if __name__=='__main__':unittest.main()
