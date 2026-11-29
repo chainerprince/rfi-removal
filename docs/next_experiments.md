@@ -1,33 +1,51 @@
-# Next experiments
+# Automated-label architecture grid
 
-## AI-labelled training: small architecture grid
+Compare depth, width and skip connections while keeping the data, optimization and global context fixed. Configuration is in [ai_label_grid.json](../configs/ai_label_grid.json); [ai_label_grid.py](../scripts/ai_label_grid.py) chains the Slurm jobs.
 
-**Status: dataset supplied; format, provenance and split audit pending.** The [grid plan](../configs/ai_label_grid.json) specifies eight candidates; it is not a training command or a claim that the new dataset adapter exists. The supplied folder is `/resnick/groups/mlprojects/rfi-removal-project/cs163-rfi-dsa110-v2.0/data/python-annotated-200`. Use one approximately 80:20 source-group split for all candidates and reserve the 132 human-labelled images for evaluation. The old capacity-training controller uses the historical normalization and must not be reused unchanged for this study.
+## Data and labels
 
-The question is whether depth, width and encoder skip connections improve learning from the same AI labels. Use the existing `CapacitySegmentationModel`: CNN/U-Net × base width 8/16 × 2/4 convolutions per block. Every candidate retains the same row/column global feature pooling, axial logit mixture, and antenna-mean input. “Depth” here means convolutions per encoder/decoder block, not the earlier plain full-resolution 2/4/8-layer CNN study. Report total parameters and actual layer counts; changing width or depth changes capacity, not just one abstract measure of expressiveness.
+The supplied labels are under `/resnick/groups/mlprojects/rfi-removal-project/cs163-rfi-dsa110-v2.0/data/python-annotated-200`. They are deterministic vertical/horizontal box detections on rendered RGB images, not LLM predictions. Their integer box endpoints are inclusive; human boxes retain their separate exclusive-upper-bound convention.
 
-### Fixed setup
+Exclude 69 AI frames sharing raw source blocks with the human cohort. The remaining 131 frames use one seeded observing-date split: 105 training and 26 validation. Dates and events are disjoint between those splits. Reserve all 132 human-labelled frames for final evaluation. Some AI and human source events overlap, so this is not an unseen-event benchmark. Pixels outside automated boxes are weak negatives, not confirmed clean pixels.
 
-- Initialize candidates from the same seeded random procedure. Do not warm-start from human-supervised weak-learning checkpoints: those already used part of the 132 evaluation labels. Injection-only pretraining would be a separately declared factor, held fixed across candidates.
-- Input `[local B, local A, mean B, mean A]`, shape `[4,4096,384]`; output two independent local-feed logits. Mean power uses all 96 aligned antennas in each block, separately by feed, before normalization. Labels are never averaged across antennas or feeds.
-- Normalize each of the four feature images independently: `(x − median(x)) / max(IQR(x)/1.3489795003921634, 1)`, in stored linear-power units. No labels or valid-mask pixels select normalization statistics. Float context needs exact float percentiles; do not apply the uint8-only percentile helper to it.
-- Masked unweighted BCE with logits, Adam 0.0003, batch 1; identical training examples, order seeds and update budget across candidates. Unknown pixels and unannotated feeds contribute neither loss nor metrics. Keep weighting/crops/augmentation fixed rather than adding another search dimension.
-- Select by pooled native-pixel validation AP, with 65,536 score bins. Freeze the cutoff using AI-validation valid-negative FPR ≤0.001; report achieved FPR, precision and recall. This calibration is against AI labels and may not have the same true human-label FPR.
+## Fixed method
 
-### Efficient search and stopping
+| Factor | Values |
+|---|---|
+| Skip connections | Off / on |
+| Base channels | 8 / 16 |
+| Convolutions per encoder/decoder block | 2 / 4 |
 
-1. Audit and freeze the data/splits; time a short native-resolution pilot and record memory, step time and quota before requesting a GPU budget. Cache same-feed antenna means and label-free robust statistics once, with input/source hashes, on scratch; reuse them across candidates rather than recalculating them each epoch. Use the complete frozen training subset for every candidate; do not let larger models receive a different cohort.
-2. Screen all eight configurations for ten epochs, seed 163. Save epoch curves, train and validation AP measured in evaluation mode, per-class BCE, prediction positive fraction and runtime. Screening ranks learning under a short budget; it does not prove that lower-ranked architectures converge worse.
-3. Continue the top two screening checkpoints, including optimizer/RNG state, to a maximum of 60 total epochs. Require at least 20 total epochs, then patience ten for AP improvement ≥0.001; retain the maximum-AP checkpoint. Report epoch-cap terminations explicitly. If the slower model is still improving at the cap, do not claim convergence.
-4. Freeze the winner on AI validation before opening human results. If resources permit, confirm the finalists at seeds 164/165 using identical rules. Report seed 163 as a single-seed pilot until then. If validation AP differs by at most 0.001, prefer lower median native-resolution forward latency measured on the same GPU and input; this tolerance is fixed before results.
-5. Evaluate the selected frozen weights once on all 132 human-labelled frames, with B, A and pooled AP. Include class prevalence, valid-pixel counts and coarse-box-label caveats. Keep the current injection-trained frozen model as a separately declared reference. Do not tune the architecture, normalization, thresholds or rounds on the 132 results.
+All eight candidates retain row/column feature pooling, axial logit mixing and the aligned mean over all 96 antennas. Input order is `[local B, local A, mean B, mean A]` at native `4096×384` resolution; outputs are two local-feed masks. Labels are never averaged. Unannotated feeds contribute neither loss nor metrics.
 
-### Dataset handoff contract and launch gates
+Normalize each feature independently using `(x − median) / max(IQR / 1.3489795003921634, 1)`. Use exact float percentiles for antenna means. Train from seeded random weights with masked unweighted BCE, Adam at 0.0003 and batch size one. All candidates receive the same training order and screening budget.
 
-The coworker's handoff should contain a versioned frame manifest, label arrays or boxes, and generator provenance (model/prompt/version or intensity algorithm and settings). A useful row identifies `frame_id`, source `event`/observing date, `block`, physical `antenna`, native time/frequency shape, stored/decoded power dtypes and units, feed order, power paths, context/raw-block reference, label format, annotated feeds, valid/unknown pixels and content hashes. Native power and context must be available; a rendered PNG alone cannot reproduce the calibrated power input. Record whether prompts, generator weights or intensity thresholds were developed using any of the 132 human evaluation labels; excluding those frames from CNN training alone would not remove that exposure. Disclose it and revise any untouched-test claim before launching. Record whether every visible region was labelled: outside-box pixels are clean only if the labelling procedure explicitly covers the whole frame.
+Screen all eight for ten epochs. Continue the two highest-validation-AP candidates from their last optimizer/RNG checkpoint, up to 60 total epochs: minimum 20, patience ten, AP improvement threshold 0.001. Save the highest actual validation AP checkpoint. For a final AP tie within 0.001, prefer lower latency from the common GPU pilot. This is a short-budget screen, not proof that discarded models converged.
 
-Use source-event-disjoint AI training/validation groups, approximately 80:20 by usable labelled frames, with feed/clean-positive coverage where possible. Keep all antennas and adjacent blocks from an event together; prefer date isolation when the number of observing dates supports it. Freeze the chosen manifest and report actual group/frame counts instead of forcing a pixel- or antenna-random 80:20 split. Reserve all 132 human frames and their exact source blocks before choosing AI examples. For a strict unseen-source claim, exclude their source events as well; if that leaves inadequate data, stop and revise the protocol explicitly rather than silently accepting overlap. Publish the overlap audit regardless.
+Use pooled native Pixel AP with 65,536 score bins. Calibrate the frozen cutoff only on AI validation negatives, at FPR ≤0.001. Freeze the winner before opening human test scores; evaluate that winner on all 132 frames with separate B/A and pooled metrics. Human boxes and automated boxes are different label sources.
 
-Before training, verify unique IDs/hashes, disjoint source groups, `[4,T,F]` feature geometry and B/A ordering, all-96 context against raw power, robust statistics independently per feature, box/pixel orientation, unknown-mask exclusion, positive/negative label counts, finite native-resolution forward/backward gradients, output geometry and a tiny overfit check. Show a few overlays and compare the label generator itself with its frozen reference settings. A hard-coded intensity rule can be fast and useful, but its quality and cost must come from the coworker's measured evidence; this plan does not assume that it already generalizes to the human benchmark.
+## Run on HPC
 
-The shared `ai_label_data.py` helpers implement independent float-percentile normalization and seeded whole-source-group assignment with human frame/block/group exclusions. They do not infer source identity or annotation meaning. The proposed input manifest still needs a dataset-specific adapter after inspection; the existing `weak_data` private human protocol is not automatically an AI-label format. Run `python scripts/validate_ai_label_plan.py` now to check the planned model configurations and small-shape forward passes. Passing that check is **not** permission to launch training before the data gates above pass.
+Configure the repository environment and its three required `RFI_*` path settings. Keep all caches, reports and weights on private scratch storage. Using the project's Python executable, run the data steps in a CPU allocation:
+
+```bash
+python -m cs163_rfi.ai_label_audit \
+  --kit-root "$RFI_AI_KIT" --human-data "$RFI_AI_HUMAN" --output "$RFI_AI_ROOT/audit"
+python -m cs163_rfi.ai_label_prepare \
+  --kit-root "$RFI_AI_KIT" --human-data "$RFI_AI_HUMAN" --output "$RFI_AI_ROOT/data"
+```
+
+The auditor reproduces labels, renders and native decoding. Preparation checks complete source fingerprints, cross-cohort raw-byte aliases, mask alignment and the frozen split before writing `data/protocol.json`. It never modifies the supplied data.
+
+Submit the GPU pilot, then start the resumable controller with the same arguments:
+
+```bash
+python scripts/ai_label_grid.py submit-pilot \
+  --protocol "$RFI_AI_ROOT/data/protocol.json" --plan configs/ai_label_grid.json \
+  --run "$RFI_AI_ROOT/reports" --checkpoints "$RFI_AI_ROOT/checkpoints" \
+  --repo "$PWD" --python "$(command -v python)"
+```
+
+Replace `submit-pilot` with `monitor` for the second invocation; keep that process running independently of the SSH session. The controller waits for the pilot, runs at most two candidates concurrently, verifies authoritative Slurm completion and chains screening, finalists and frozen human evaluation. It records job IDs and refuses configuration/source drift or duplicate submissions. Resume `monitor` with identical paths after inspecting any terminal failure.
+
+Each epoch records static train/validation AP, total and per-class BCE, prediction-positive fraction, updates and duration. The pilot verifies native forward/backward geometry, finite gradients and repeated-image loss decrease for every architecture. Package/GPU versions, histories and figures remain private; only verified figures go into the presentation outline. Nothing under `results/` or executed notebook outputs belongs in Git.

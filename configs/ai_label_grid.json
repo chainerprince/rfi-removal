@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "dataset_provided_awaiting_preflight",
+  "status": "approved",
   "model_class": "cs163_rfi.capacity_models.CapacitySegmentationModel",
   "grid": {
     "use_skips": [
@@ -90,10 +90,17 @@
       0.8,
       0.2
     ],
-    "group_by": "source_event_or_observing_date",
+    "group_by": "observing_date",
     "same_split_for_all_candidates": true,
     "exclude_human_evaluation_frames_and_source_blocks": true,
     "human_evaluation_frames": 132,
-    "format_and_provenance": "inspect_before_adapter_and_launch"
+    "format_and_provenance": "verified_native_frame_mapping_and_deterministic_RGB_heuristic",
+    "label_format": "inclusive_integer_boxes_from_rendered_RGB_heuristics",
+    "human_source_block_exclusion": true,
+    "human_source_event_exclusion": false,
+    "shared_event_limitation": "AI and human cohorts can share events; source blocks and exact frames are disjoint.",
+    "expected_ai_frames_after_exclusion": 131,
+    "expected_train_frames": 105,
+    "expected_validation_frames": 26
   }
 }

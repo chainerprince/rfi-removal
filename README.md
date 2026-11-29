@@ -50,6 +50,7 @@ Later injection and human-supervised experiments use separate configurations and
 | `real_scaling.py`, `injection_depth.py`, `context_depth.py` | Paired-feed scaling and injection architecture experiments. |
 | `weak_data.py`, `weak_learning.py`, `capacity_models.py`, `capacity_training.py`, `capacity_pseudo.py` | Human-data preparation and consensus pseudo-label continuation. |
 | `synthetic_transfer.py`, `transfer_evaluation.py` | Separate original-synthetic and injection-model transfer evaluation. |
+| `ai_label_data.py`, `ai_label_prepare.py`, `ai_label_training.py` | Native automated-label inputs, isolated split and validation-selected architecture grid. |
 
 Choose checkpoints and thresholds on validation data, freeze those choices, then evaluate test. Pixel AP summarizes ranked scores; thresholded precision, recall and FPR depend on the selected cutoff. Statistical flag-output AP and CNN probability-score AP use different score representations. See weekly notebook introductions for each experiment's protocol.
 
