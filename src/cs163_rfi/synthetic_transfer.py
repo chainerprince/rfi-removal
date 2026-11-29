@@ -1,4 +1,4 @@
-"""Frozen original-v1 GlobalCNN on all 132 human-labelled native real images.
+"""Frozen original-v1 Global CNN transfer to injection-test and human-labelled images.
 
 No real-label training, normalization fitting, threshold tuning or resizing occurs.
 The original synthetic X feed is not identified as either real receiver feed.
@@ -17,6 +17,7 @@ from .transfer_evaluation import protocol_snapshot, raw_context, official_decode
 
 CHECKPOINT_SHA = 'cf2168d69d151845f0339c25498090e4b781a1f6464d2c9bea05a72f994523eb'
 PROTOCOL_SHA = '4c270bb343c6d220404f6d5e439e3d8ac0d36d7d820fc420e82f20d4871bfb5a'
+INJECTION_CATALOG_SHA = 'b5674c72be49897b0ad16cc108423e37e26e7125efc5687ddedb8efdb558240a'
 NORMALIZATION = dict(local_mean=4.257218322753906, local_std=4.2564571117143295,
                      mean_mean=4.257218322753906, mean_std=1.3458008871206144)
 
@@ -160,10 +161,124 @@ def run(checkpoint,metadata,data,raw_root,output,device='cuda',include_all96=Tru
     return result
 
 
+def injection_arrays(power, target, ignored, antenna, pol):
+    """Read native [T,antenna,F,feed] arrays; only valid local pixels are scored."""
+    power = np.asarray(power)
+    if power.ndim != 4 or power.shape[-1] != 2 or power.shape[1] != 10:
+        raise ValueError('Expected ten retained antennas and two independent feeds.')
+    if not isinstance(antenna, (int, np.integer)) or not 0 <= antenna < 10 or pol not in (0, 1):
+        raise ValueError('Invalid retained antenna or polarization.')
+    packed_shape = (power.shape[0], 10, (power.shape[2]+7)//8, 2)
+    if any(v.shape != packed_shape or v.dtype != np.uint8 for v in (target, ignored)):
+        raise ValueError('Invalid frequency-packed label/ignore geometry.')
+    truth = np.unpackbits(target[:, antenna, :, pol], axis=1, count=power.shape[2]).astype(bool)
+    valid = ~np.unpackbits(ignored[:, antenna, :, pol], axis=1, count=power.shape[2]).astype(bool)
+    return power[:, antenna, :, pol].astype(np.float32), truth, valid
+
+
+@torch.inference_mode()
+def run_injection_test(checkpoint, metadata, dataset, output, device='cuda'):
+    """Transfer the original single-X model to each feed of the injection test split.
+
+    Preserve weights, fixed training normalization and native spatial resolution.
+    The injected export contains ten retained antennas, so all ten form context.
+    No validation/test-dependent fitting, threshold calibration or resizing occurs.
+    """
+    from types import SimpleNamespace
+    from . import injection_depth
+    checkpoint, metadata, dataset, output = map(Path, (checkpoint, metadata, dataset, output))
+    if output.exists(): raise FileExistsError('Use a new output folder.')
+    torch.set_num_threads(1); torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True; torch.use_deterministic_algorithms(True)
+    torch.backends.cudnn.allow_tf32 = False; torch.backends.cuda.matmul.allow_tf32 = False
+    model, meta = load_frozen(checkpoint, metadata, device)
+    catalog = dataset/'dataset.csv'; catalog_sha = sha256(catalog)
+    if catalog_sha != INJECTION_CATALOG_SHA: raise ValueError('Frozen injection catalog differs.')
+    frame = injection_depth.native_index(dataset, pol=0)
+    test = frame[frame.split == 'test'].copy()
+    if set(test.recording_id) != set(range(220, 240)) or len(test) != 200:
+        raise ValueError('Require the frozen 20-recording, ten-antenna injection test split.')
+    if set(test.recording_id) & set(frame[frame.split != 'test'].recording_id):
+        raise ValueError('Test recording leakage.')
+    output.mkdir(parents=True)
+    sources = {'synthetic_transfer.py': sha256(__file__), **{name: sha256(module.__file__) for name, module in (
+        ('global_cnn.py', global_cnn), ('context_models.py', context_models),
+        ('models.py', models), ('injection_depth.py', injection_depth))}}
+    hist = {p: np.zeros((2, 65536), np.int64) for p in (0, 1)}
+    images = []; inventory = {}; populations = {p: dict(total=0, ignored=0) for p in (0, 1)}
+    for recording_id, group in test.groupby('recording_id', sort=True):
+        folder = Path(group.iloc[0].recording_path)
+        files = [folder/name for name in ('recording.json', 'power.npy', 'rfi_mask.npy', 'ignore_mask.npy')]
+        for file in files: inventory[str(file.relative_to(dataset))] = sha256(file)
+        info = json.loads(files[0].read_text())
+        power, target, ignored = [np.load(file, mmap_mode='r', allow_pickle=False) for file in files[1:]]
+        if power.shape != (4096, 10, 384, 2) or power.dtype != np.uint8 or info['bad_antennas']:
+            raise ValueError('Require native 4096x384, ten retained good antennas and both feeds.')
+        if set(group.antenna) != set(range(10)) or len(group) != 10:
+            raise ValueError('Test antenna population differs.')
+        mean = power.astype(np.float32).mean(axis=1, dtype=np.float32)
+        for original in group.itertuples(index=False):
+            for pol in (0, 1):
+                local, truth, valid = injection_arrays(power, target, ignored, int(original.antenna), pol)
+                row = dict(original._asdict(), pol=pol)
+                official = injection_depth.read_arrays(SimpleNamespace(**row))
+                if any(not np.array_equal(a, b) for a, b in zip((local, truth, valid), official)):
+                    raise ValueError('Native power/truth/ignore differs from the official loader.')
+                x = global_cnn.make_global_features(local, mean[:, :, pol], NORMALIZATION)
+                if x.shape != (2, 4096, 384): raise ValueError('Feature dimensions changed.')
+                probability = model(torch.from_numpy(x[None]).to(device)).sigmoid()[0, 0].cpu().numpy()
+                if probability.shape != local.shape or not np.isfinite(probability).all():
+                    raise ValueError('Invalid native output.')
+                h = histogram(probability, truth, valid)
+                if int(h.sum()) != int(valid.sum()): raise ValueError('Valid-pixel population differs.')
+                hist[pol] += h; populations[pol]['total'] += valid.size
+                populations[pol]['ignored'] += int((~valid).sum())
+                images.append(dict(recording_id=int(recording_id), retained_antenna=int(original.antenna),
+                    physical_antenna=info['antenna_index'][int(original.antenna)], feed=('B','A')[pol], **summarize(h)))
+        print(f'Original synthetic Global CNN: injection test recording {len(images)//20}/20 scored.', flush=True)
+    for relative, digest in inventory.items():
+        if sha256(dataset/relative) != digest: raise ValueError('Injection source changed during evaluation.')
+    if sha256(catalog) != catalog_sha or sha256(checkpoint) != CHECKPOINT_SHA:
+        raise ValueError('Dataset catalog or original checkpoint changed.')
+    for pol in (0, 1):
+        if sum(x['feed'] == ('B','A')[pol] for x in images) != 200:
+            raise ValueError('Expected 200 images per feed.')
+        if populations[pol]['total'] != 20*10*4096*384:
+            raise ValueError('Incomplete test image population.')
+        if int(hist[pol].sum()) != 311009160 or int(hist[pol][0].sum()) != (1087134, 1088542)[pol]:
+            raise ValueError('Valid/truth populations differ from the independently audited frozen test set.')
+        if populations[pol]['ignored'] != 3563640:
+            raise ValueError('Ignored pixel population differs.')
+    result = dict(passed=True, experiment='original_synthetic_to_injection_test',
+        checkpoint_sha256=CHECKPOINT_SHA, metadata_sha256=sha256(metadata),
+        training_dataset='cs163-rfi-starter-v1.0', target_dataset='injected-two-pol-joint-v2',
+        evaluated_split='test', recordings=20, images=400, images_per_feed={'B':200,'A':200},
+        normalization=NORMALIZATION, context_antennas=10, native_shape=[4096,384], resizing=False,
+        no_training=True, no_calibration=True, catalog_sha256=catalog_sha,
+        training_feed='Synthetic X; applied independently to real B and A, without identifying X as B/A.',
+        synthetic_reference=dict(validation_ap=meta['validation_ap'], pixel_ap=meta['test_ap']),
+        per_feed={('B','A')[p]: dict(**summarize(hist[p]), **populations[p]) for p in (0,1)},
+        pooled=summarize(hist[0]+hist[1]), implementation_sha256=sources,
+        source_files_sha256=inventory, images_detail=images,
+        runtime=dict(torch=torch.__version__, numpy=np.__version__, cuda=torch.version.cuda,
+                     cudnn=torch.backends.cudnn.version(), gpu=torch.cuda.get_device_name() if str(device).startswith('cuda') else str(device)))
+    np.savez_compressed(output/'injection_histograms.npz', B=hist[0], A=hist[1])
+    write_json(output/'transfer_summary.json', result)
+    write_json(output/'complete.json', dict(passed=True, checkpoint_sha256=CHECKPOINT_SHA,
+        summary_sha256=sha256(output/'transfer_summary.json'), histograms_sha256=sha256(output/'injection_histograms.npz')))
+    return result
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    for name in ['checkpoint','metadata','data','raw-root','output']:
+    for name in ['checkpoint','metadata','data','output']:
         parser.add_argument('--'+name,type=Path,required=True)
+    parser.add_argument('--raw-root',type=Path)
+    parser.add_argument('--injection-test',action='store_true',help='Evaluate the injection test split using the original synthetic checkpoint.')
     parser.add_argument('--device',default='cuda');parser.add_argument('--include-all96',action='store_true',default=True,help='All96 is always the primary real-data context; matched10 is also reported.')
     args=parser.parse_args()
-    run(args.checkpoint,args.metadata,args.data,args.raw_root,args.output,args.device,args.include_all96)
+    if args.injection_test:
+        run_injection_test(args.checkpoint,args.metadata,args.data,args.output,args.device)
+    else:
+        if args.raw_root is None: parser.error('--raw-root is required for human transfer.')
+        run(args.checkpoint,args.metadata,args.data,args.raw_root,args.output,args.device,args.include_all96)

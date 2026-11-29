@@ -39,6 +39,8 @@ The original [Global CNN](src/cs163_rfi/global_cnn.py) is a width-8 encoder/deco
 
 Later injection and human-supervised experiments use separate configurations and checkpoints. The [transfer notebook](notebooks/week_10/synthetic_to_real.ipynb) and `synthetic_transfer.py` keep the original synthetic model separate from those studies. Transfer changes the loader and native spatial shape; it preserves feature meanings, learned weights and output coordinates.
 
+For original-synthetic transfer to the injection test split, run `python -m cs163_rfi.synthetic_transfer --injection-test --checkpoint ORIGINAL_WEIGHTS --metadata ORIGINAL_PROVENANCE --data INJECTION_ROOT --output NEW_RESULT_FOLDER`. This evaluates only the 20 held-out recordings, independently for both feeds, using all ten retained antennas for context. It preserves the original fixed normalization and excludes ignored pixels; human-box and injected-pixel labels define different targets.
+
 ## Implementation
 
 | Module | Purpose |
