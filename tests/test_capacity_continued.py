@@ -150,5 +150,14 @@ class Checks(unittest.TestCase):
                     module.evaluate_frozen(args)
                 dataset.assert_not_called()
 
+    def test_cross_policy_pseudo_reuse_fails_early_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);folder=root/'pseudo/round_02';folder.mkdir(parents=True)
+            file=folder/'manifest.json';file.write_text(json.dumps(dict(fingerprint='best-policy')));before=file.read_bytes()
+            module.check_pseudo_owner(root,'best-policy')
+            with self.assertRaisesRegex(ValueError,'separate data views'):
+                module.check_pseudo_owner(root,'latest-policy')
+            self.assertEqual(file.read_bytes(),before)
+
 
 if __name__=='__main__':unittest.main()

@@ -1,4 +1,8 @@
-"""Validation-selected multi-round continuation with matched human-only controls."""
+"""Validation-selected multi-round continuation with matched human-only controls.
+
+Each policy requires its own data view: shared frozen cache/protocol symlinks,
+with an independent pseudo directory. This keeps teacher-specific targets separate.
+"""
 import argparse
 import copy
 import csv
@@ -137,6 +141,12 @@ def train_stage(args,frozen,protocol,architecture,branch,round_index,parent,pseu
     write_json(result_file,result);return result
 
 
+
+def check_pseudo_owner(data,fingerprint):
+    for file in (Path(data)/'pseudo').glob('round_*/manifest.json'):
+        if json.loads(file.read_text())['fingerprint']!=fingerprint:
+            raise ValueError('Pseudo labels belong to another study/policy. Use separate data views with shared cache/protocol symlinks and independent pseudo directories.')
+
 def freeze_recipe(args):
     pilot=json.loads((args.pilot/'selection_frozen.json').read_text())
     if not pilot['passed'] or pilot['test_used_for_selection']:raise ValueError('Require frozen validation-only pilot.')
@@ -145,8 +155,9 @@ def freeze_recipe(args):
     if protocol['human']!=old['human'] or protocol['normalization']!=old['normalization']:raise ValueError('Human setup changed.')
     if len(protocol['candidates'])!=800 or protocol['rounds']!=8:raise ValueError('Require audited 800-pair protocol.')
     sources={p.name:sha256(p) for p in [Path(__file__),*[Path(__file__).with_name(n) for n in ('capacity_convergence.py','capacity_models.py','capacity_training.py','context_models.py','models.py','weak_data.py','weak_learning.py','capacity_pseudo.py','real_scaling.py')]]}
-    payload=dict(version=1,config=dict(OUTER,teacher_policy=args.policy,add_per_round=100,pseudo_policy='intersection',pseudo_precision=.9,pseudo_precision_fallback=.8,pseudo_min_positive_pixels=128,negative_false_negative_fraction=.05),within_round=RULE,source_sha256=sources,pilot_selection_sha256=sha256(args.pilot/'selection_frozen.json'),data_sha256=sha256(args.expanded_data/'protocol_private.json'),historical_recipe_sha256=sha256(args.historical_reports/'recipe.json'),normalization='Unchanged historical fixed per-feed training-negative statistics',selection='Validation only; no test access implemented.')
+    payload=dict(version=1,config=dict(OUTER,teacher_policy=args.policy,add_per_round=100,pseudo_policy='intersection',pseudo_precision=.9,pseudo_precision_fallback=.8,pseudo_min_positive_pixels=128,negative_false_negative_fraction=.05),within_round=RULE,source_sha256=sources,pilot_selection_sha256=sha256(args.pilot/'selection_frozen.json'),data_sha256=sha256(args.expanded_data/'protocol_private.json'),historical_recipe_sha256=sha256(args.historical_reports/'recipe.json'),normalization='Unchanged historical fixed per-feed training-negative statistics',selection='Training and selection use validation only; held-out evaluation is separate.')
     payload['fingerprint']=hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
+    check_pseudo_owner(args.expanded_data,payload['fingerprint'])
     path=args.output/'recipe.json';args.output.mkdir(parents=True,exist_ok=True)
     if path.exists() and json.loads(path.read_text())!=payload:raise ValueError('Outer recipe changed.')
     if not path.exists():write_json(path,payload)
