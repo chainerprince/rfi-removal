@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "planned_awaiting_dataset",
+  "status": "dataset_provided_awaiting_preflight",
   "model_class": "cs163_rfi.capacity_models.CapacitySegmentationModel",
   "grid": {
     "use_skips": [
@@ -83,5 +83,17 @@
     "robust_dataset_adapter_implemented_and_verified",
     "native_resolution_forward_backward_and_mask_alignment_passed",
     "gpu_memory_runtime_and_storage_estimate_accepted"
-  ]
+  ],
+  "data": {
+    "ai_label_root": "/resnick/groups/mlprojects/rfi-removal-project/cs163-rfi-dsa110-v2.0/data/python-annotated-200",
+    "train_validation_ratio": [
+      0.8,
+      0.2
+    ],
+    "group_by": "source_event_or_observing_date",
+    "same_split_for_all_candidates": true,
+    "exclude_human_evaluation_frames_and_source_blocks": true,
+    "human_evaluation_frames": 132,
+    "format_and_provenance": "inspect_before_adapter_and_launch"
+  }
 }

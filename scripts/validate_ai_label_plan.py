@@ -9,7 +9,7 @@ from cs163_rfi.capacity_models import CapacitySegmentationModel
 
 
 def validate(plan):
-    if plan['status'] != 'planned_awaiting_dataset':
+    if plan['status'] not in ('planned_awaiting_dataset', 'dataset_provided_awaiting_preflight'):
         raise ValueError('This checker validates a plan, not a ready-to-launch experiment.')
     fixed = plan['fixed']
     assert fixed['input_channels'] == ['local_B', 'local_A', 'antenna_mean_B', 'antenna_mean_A']
