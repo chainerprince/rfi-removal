@@ -8,6 +8,34 @@ os.environ.setdefault('RFI_NAME','evaluation-check');os.environ.setdefault('RFI_
 P=Path(__file__).resolve().parents[1]/'scripts/evaluate_controlled_injection.py';spec=importlib.util.spec_from_file_location('controlled_eval_runner',P);r=importlib.util.module_from_spec(spec);spec.loader.exec_module(r)
 from cs163_rfi.transfer_evaluation import normalize
 class Checks(unittest.TestCase):
+ def test_injection_snapshot_binds_prepared_inputs_not_recording_decoys(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   output=Path(tmp);inputs=output/'injection_inputs';inputs.mkdir();(output/'validation').mkdir()
+   for name in ['evaluation_config.json','validation_selection.json','validation/report.json']:(output/name).write_text('{}')
+   primitive=output/'primitive.py';primitive.write_text('# fixture')
+   records=[];rows=[];original=[]
+   for recording in range(20):
+    folder=output/f'recording{recording}';folder.mkdir()
+    for name in ['recording.json','power.npy','rfi_mask.npy','ignore_mask.npy']:(folder/name).write_text(name+str(recording))
+    (folder/'preparation.json').write_text('{"decoy":true}');(folder/'test.csv').write_text('decoy')
+    records.append(dict(recording=recording,new_metadata_sha256=r.sha(folder/'recording.json'),array_sha256={name:dict(new_sha256=r.sha(folder/name)) for name in ['power.npy','rfi_mask.npy','ignore_mask.npy']}))
+    for antenna in range(10):
+     original.append(dict(recording_id=recording,antenna=antenna))
+     for pol,feed in [(0,'B'),(1,'A')]:rows.append(dict(recording_id=recording,antenna=antenna,pol=pol,feed=feed,recording_path=str(folder),sample_id=f'{recording}_{antenna}_{pol}',normalization_source_signature='fixture'))
+   protocol=output/'protocol.json';protocol.write_text(json.dumps(dict(records=records)))
+   pd.DataFrame(rows).to_csv(inputs/'test.csv',index=False)
+   (inputs/'preparation.json').write_text(json.dumps(dict(passed=True,helper_sha256=r.sha(P),manifest_sha256=r.sha(inputs/'test.csv'))))
+   spec=dict(source_protocol=str(protocol),primitives=str(primitive));scope=[dict(arm='flat2')]
+   with patch.object(r,'load',return_value=(spec,{},None,None,{},None)),patch.object(r,'validated_selection',return_value={}),patch.object(r,'scoring_scope',return_value=([],scope)),patch.object(r,'protocol_test_frame',return_value=pd.DataFrame(original)),patch.object(r.levels,'feature_source_signature',return_value='fixture'),patch.object(r.controlled,'sources',return_value={}),patch.object(r.controlled,'environment',return_value={}):
+    snapshot=r.injection_snapshot(output)
+    self.assertEqual(snapshot[5]['preparation'],r.sha(inputs/'preparation.json'));self.assertEqual(snapshot[5]['test_manifest'],r.sha(inputs/'test.csv'))
+    for recording in range(20):
+     (output/f'recording{recording}'/'preparation.json').write_text('{"changed_decoy":true}')
+     (output/f'recording{recording}'/'test.csv').write_text('changed decoy')
+    self.assertEqual(r.injection_snapshot(output)[5],snapshot[5])
+    # The folder fix must retain native-asset validation.
+    (output/'recording1'/'power.npy').write_text('changed asset')
+    with self.assertRaisesRegex(ValueError,'asset'):r.injection_snapshot(output)
  def test_feed_specific_native_context_and_normalization(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);folder=root/'recording';folder.mkdir();raw=np.empty((8,96,16,2),dtype=np.uint8)

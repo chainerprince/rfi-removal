@@ -468,9 +468,9 @@ def injection_snapshot(output):
     require(set(zip(frame.recording_id.astype(int),frame.antenna.astype(int),frame.pol.astype(int)))==expected,'Test physical targets differ')
     protocol=read(spec['source_protocol']);source={int(item['recording']):item for item in protocol['records']}
     for recording,group in frame.groupby('recording_id',sort=False):
-        folder=Path(group.recording_path.iloc[0]);receipt=source[int(recording)]
-        require(sha(folder/'recording.json')==receipt['new_metadata_sha256'],'Test source metadata changed')
-        for name,item in receipt['array_sha256'].items():require(sha(folder/name)==item['new_sha256'],'Test power/label/ignore asset changed')
+        recording_folder=Path(group.recording_path.iloc[0]);receipt=source[int(recording)]
+        require(sha(recording_folder/'recording.json')==receipt['new_metadata_sha256'],'Test source metadata changed')
+        for name,item in receipt['array_sha256'].items():require(sha(recording_folder/name)==item['new_sha256'],'Test power/label/ignore asset changed')
     for row in frame.itertuples():require(levels.feature_source_signature(row)==row.normalization_source_signature,'Test source or context changed')
     inputs=dict(config=sha(output/'evaluation_config.json'),validation=sha(output/'validation/report.json'),selection=sha(output/'validation_selection.json'),preparation=sha(folder/'preparation.json'),test_manifest=sha(folder/'test.csv'))
     codes=dict(helper=sha(__file__),primitives=sha(spec['primitives']),sources=digest(controlled.sources()),environment=digest(controlled.environment()),point_backend=POINT_SHA)
