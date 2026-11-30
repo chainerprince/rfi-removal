@@ -6,6 +6,7 @@ The original synthetic X feed is not identified as either real receiver feed.
 import os
 os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
 import argparse
+import inspect
 import json
 from pathlib import Path
 import numpy as np
@@ -164,16 +165,194 @@ def run(checkpoint,metadata,data,raw_root,output,device='cuda',include_all96=Tru
 def injection_arrays(power, target, ignored, antenna, pol):
     """Read native [T,antenna,F,feed] arrays; only valid local pixels are scored."""
     power = np.asarray(power)
-    if power.ndim != 4 or power.shape[-1] != 2 or power.shape[1] != 10:
-        raise ValueError('Expected ten retained antennas and two independent feeds.')
-    if not isinstance(antenna, (int, np.integer)) or not 0 <= antenna < 10 or pol not in (0, 1):
+    if power.ndim != 4 or power.shape[-1] != 2 or power.shape[1] not in (10, 96):
+        raise ValueError('Expected ten retained or 96 source antennas and two independent feeds.')
+    if not isinstance(antenna, (int, np.integer)) or not 0 <= antenna < power.shape[1] or pol not in (0, 1):
         raise ValueError('Invalid retained antenna or polarization.')
-    packed_shape = (power.shape[0], 10, (power.shape[2]+7)//8, 2)
+    packed_shape = (power.shape[0], power.shape[1], (power.shape[2]+7)//8, 2)
     if any(v.shape != packed_shape or v.dtype != np.uint8 for v in (target, ignored)):
         raise ValueError('Invalid frequency-packed label/ignore geometry.')
     truth = np.unpackbits(target[:, antenna, :, pol], axis=1, count=power.shape[2]).astype(bool)
     valid = ~np.unpackbits(ignored[:, antenna, :, pol], axis=1, count=power.shape[2]).astype(bool)
     return power[:, antenna, :, pol].astype(np.float32), truth, valid
+
+
+def controlled_injection_records(dataset, protocol_path):
+    """Validate the full-array export and preserve the original physical targets.
+
+    The generation receipt binds the protocol; every test payload is checked
+    before inference. Target order follows the old retained axes, while context
+    membership comes exclusively from the new recording's good source axes.
+    """
+    from .run_rfi_levels_experiment import native_index
+    dataset, protocol_path = Path(dataset), Path(protocol_path)
+    protocol = json.loads(protocol_path.read_text())
+    receipt = json.loads((protocol_path.parent/'verification.json').read_text())
+    if (protocol.get('passed') is not True or receipt.get('passed') is not True
+            or receipt.get('protocol_sha256') != sha256(protocol_path)
+            or receipt.get('shape') != [4096,96,384,2]
+            or receipt.get('recordings') != 240
+            or receipt.get('all_original_targets_byte_exact') is not True
+            or receipt.get('all_full_scene_metadata_parity') is not True
+            or receipt.get('all_bad_catalog_indices_and_ignore_masks_equal') is not True):
+        raise ValueError('Full-array generation receipt or protocol identity failed')
+    if (receipt.get('preflight_sha256') != sha256(protocol_path.parent/'preflight.json')
+            or protocol.get('preflight_sha256') != receipt['preflight_sha256']):
+        raise ValueError('Full-array preflight identity failed')
+    records = protocol['records']
+    if ([r['recording'] for r in records] != [f'{i:05d}' for i in range(240)]
+            or protocol.get('target_views_per_feed') != {'train':2000,'val':200,'test':200}):
+        raise ValueError('Controlled recording or target population differs')
+    # This metadata/header audit also rejects joint background/template leakage.
+    frame = native_index(dataset, pol=0)
+    indexed = {(int(row.recording_id), int(row.antenna)): row for row in frame.itertuples()}
+    result = []
+    for record in records:
+        ident = int(record['recording'])
+        expected_split = 'train' if ident < 200 else ('val' if ident < 220 else 'test')
+        if (record['split'] != expected_split or record['seed'] != [163,ident]
+                or record.get('byte_exact') is not True
+                or record.get('full_scene_metadata_parity') is not True):
+            raise ValueError('Controlled scene, split or parity differs')
+        folder = dataset/'recordings'/record['recording']
+        if sha256(folder/'recording.json') != record['new_metadata_sha256']:
+            raise ValueError('Full-array metadata changed')
+        metadata = json.loads((folder/'recording.json').read_text())
+        good = [i for i in range(96) if i not in metadata['bad_antennas']]
+        if (metadata['shape'] != [4096,96,384,2]
+                or record['context_good_axes'] != good
+                or sorted(record['bad_physical_axes']) != sorted(metadata['bad_antennas'])
+                or metadata['antenna_index'] != list(range(96))):
+            raise ValueError('Full-array context membership differs')
+        mapping = record['physical_target_mapping']
+        if (len(mapping) != 10 or [m['old_axis'] for m in mapping] != list(range(10))
+                or len({m['new_axis'] for m in mapping}) != 10):
+            raise ValueError('Original physical-target sequence differs')
+        for item in mapping:
+            axis = item['new_axis']
+            if (axis not in good or metadata['antenna_index'][axis] != item['physical_antenna']
+                    or (ident,axis) not in indexed):
+                raise ValueError('Invalid physical target or bad-antenna target')
+        if expected_split != 'test':
+            continue
+        for name in ('power.npy','rfi_mask.npy','ignore_mask.npy'):
+            if sha256(folder/name) != record['array_sha256'][name]['new_sha256']:
+                raise ValueError('Full-array test payload changed')
+        result.append((folder, metadata, mapping, good))
+    if len(result) != 20:
+        raise ValueError('Require the original twenty test recordings')
+    return result
+
+
+@torch.inference_mode()
+def run_injection_full_array(checkpoint, metadata, dataset, protocol, output, device='cuda'):
+    """Same synthetic weights and local test targets; all-good 96-axis context.
+
+    Exact pooled Pixel AP uses every valid raw-logit score. Probability
+    histograms are retained solely to compare with the historical evaluator.
+    """
+    from types import SimpleNamespace
+    from . import exact_metrics, run_rfi_levels_experiment, injection_depth, real_scaling
+    checkpoint, metadata, dataset, protocol, output = map(
+        Path, (checkpoint, metadata, dataset, protocol, output))
+    if output.exists():
+        raise FileExistsError('Use a new output folder; prior results are immutable.')
+    torch.set_num_threads(1)
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+    torch.use_deterministic_algorithms(True)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    source_paths = [Path(__file__), *[Path(module.__file__) for module in
+        (global_cnn,context_models,models,exact_metrics,run_rfi_levels_experiment,
+         injection_depth,transfer_evaluation,real_scaling)]]
+    source_hashes = {str(path):sha256(path) for path in source_paths}
+    model, model_meta = load_frozen(checkpoint, metadata, device)
+    kit = injection_depth.configure_kit()
+    source_hashes.update({str(path):sha256(path) for path in
+        (Path(kit.__file__),Path(inspect.getsourcefile(kit.load_sample)))})
+    records = controlled_injection_records(dataset, protocol)
+    bound = {str(p): sha256(p) for p in (checkpoint,metadata,protocol,
+              protocol.parent/'verification.json',dataset/'dataset.csv')}
+    output.mkdir(parents=True)
+    negatives = output/'negative_scores'; negatives.mkdir()
+    positive = {pol: [] for pol in (0,1)}
+    negative_files = {pol: [] for pol in (0,1)}
+    hist = {pol: np.zeros((2,65536),np.int64) for pol in (0,1)}
+    populations = {pol: dict(total=0, ignored=0) for pol in (0,1)}
+    for folder, info, mapping, good in records:
+        power, target, ignored = [np.load(folder/name,mmap_mode='r',allow_pickle=False)
+            for name in ('power.npy','rfi_mask.npy','ignore_mask.npy')]
+        mean = np.zeros((power.shape[0],power.shape[2],2),np.float32)
+        for axis in good:
+            mean += power[:,axis]
+        mean /= len(good)
+        for item in mapping:
+            axis = item['new_axis']
+            for pol in (0,1):
+                local, truth, valid = injection_arrays(power,target,ignored,axis,pol)
+                official = injection_depth.read_arrays(SimpleNamespace(
+                    dataset_root=str(dataset),recording_path=str(folder),
+                    recording_id=int(folder.name),antenna=axis,pol=pol,
+                    n_time=4096,sample_id=f'{folder.name}_a{axis}_p{pol}'))
+                if any(not np.array_equal(a,b) for a,b in zip((local,truth,valid),official)):
+                    raise ValueError('Full-array target differs from the official decoder')
+                x = global_cnn.make_global_features(local,mean[:,:,pol],NORMALIZATION)
+                logits = model(torch.from_numpy(x[None]).to(device))[0,0]
+                scores = logits.cpu().numpy()
+                if scores.shape != local.shape or not np.isfinite(scores).all():
+                    raise ValueError('Invalid native model output')
+                positive[pol].append(scores[truth & valid].copy())
+                file = negatives/f'{folder.name}_old{item["old_axis"]:02d}_p{pol}.npy'
+                np.save(file,scores[(~truth) & valid],allow_pickle=False)
+                negative_files[pol].append(file)
+                hist[pol] += histogram(logits.sigmoid().cpu().numpy(),truth,valid)
+                populations[pol]['total'] += valid.size
+                populations[pol]['ignored'] += int((~valid).sum())
+        print(f'Full-array context: injection test recording {folder.name} scored.',flush=True)
+    exact = {}
+    for key, feeds in [('B',[0]),('A',[1]),('pooled',[0,1])]:
+        accumulator = exact_metrics.StreamingAveragePrecision.from_positive_chunks(
+            [part for pol in feeds for part in positive[pol]],device=device)
+        for pol in feeds:
+            for file in negative_files[pol]:
+                accumulator.update_negative(np.load(file,mmap_mode='r',allow_pickle=False))
+        exact[key] = dict(pixel_ap=float(accumulator.finalize().item()),
+                          positive_pixels=accumulator.positive_pixels,
+                          negative_pixels=accumulator.negative_pixels)
+    for pol, name in enumerate(('B','A')):
+        # Identical original local targets must preserve truth/ignore populations.
+        if (exact[name]['positive_pixels'] != (1087134,1088542)[pol]
+                or exact[name]['positive_pixels']+exact[name]['negative_pixels'] != 311009160
+                or populations[pol] != dict(total=20*10*4096*384,ignored=3563640)):
+            raise ValueError('Controlled original test-pixel population changed')
+    if any(sha256(Path(path)) != digest for path,digest in bound.items()):
+        raise ValueError('Frozen model, protocol or dataset catalog changed')
+    if any(sha256(Path(path)) != digest for path,digest in source_hashes.items()):
+        raise ValueError('Model, loader or metric implementation changed')
+    # Recheck input payload hashes after the complete inference pass.
+    controlled_injection_records(dataset,protocol)
+    result = dict(passed=True,experiment='original_synthetic_to_injection_full_array_context',
+        checkpoint_sha256=CHECKPOINT_SHA,normalization=NORMALIZATION,
+        training_dataset='cs163-rfi-starter-v1.0',evaluated_split='test',
+        recordings=20,images=400,images_per_feed={'B':200,'A':200},
+        target_population='Frozen original ten physical antennas per recording',
+        source_antennas=96,context_policy='All good source axes; exclude metadata bad_antennas',
+        context_counts=[len(good) for _,_,_,good in records],native_shape=[4096,384],
+        no_training=True,no_calibration=True,resizing=False,
+        metric='Exact pooled Pixel AP from raw logits, all valid pixels',
+        per_feed={name:exact[name] for name in ('B','A')},pooled=exact['pooled'],
+        probability_histogram_comparison={**{name:summarize(hist[pol]) for pol,name in enumerate(('B','A'))},
+                                          'pooled':summarize(hist[0]+hist[1])},
+        synthetic_reference=dict(validation_ap=model_meta['validation_ap'],pixel_ap=model_meta['test_ap']),
+        frozen_files_sha256=bound,implementation_sha256=source_hashes,
+        runtime=dict(torch=torch.__version__,numpy=np.__version__,cuda=torch.version.cuda,
+                     cudnn=torch.backends.cudnn.version(),
+                     device=torch.cuda.get_device_name() if str(device).startswith('cuda') else str(device)))
+    np.savez_compressed(output/'injection_histograms.npz',B=hist[0],A=hist[1])
+    write_json(output/'transfer_summary.json',result)
+    write_json(output/'complete.json',dict(passed=True,summary_sha256=sha256(output/'transfer_summary.json')))
+    return result
 
 
 @torch.inference_mode()
@@ -275,10 +454,16 @@ if __name__=='__main__':
         parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--raw-root',type=Path)
     parser.add_argument('--injection-test',action='store_true',help='Evaluate the injection test split using the original synthetic checkpoint.')
+    parser.add_argument('--full-array-protocol',type=Path,help='Verified original-target/full96-context protocol for the corrected injection test.')
     parser.add_argument('--device',default='cuda');parser.add_argument('--include-all96',action='store_true',default=True,help='All96 is always the primary real-data context; matched10 is also reported.')
     args=parser.parse_args()
     if args.injection_test:
-        run_injection_test(args.checkpoint,args.metadata,args.data,args.output,args.device)
+        if args.full_array_protocol:
+            run_injection_full_array(args.checkpoint,args.metadata,args.data,
+                                     args.full_array_protocol,args.output,args.device)
+        else:
+            run_injection_test(args.checkpoint,args.metadata,args.data,args.output,args.device)
     else:
+        if args.full_array_protocol: parser.error('--full-array-protocol requires --injection-test.')
         if args.raw_root is None: parser.error('--raw-root is required for human transfer.')
         run(args.checkpoint,args.metadata,args.data,args.raw_root,args.output,args.device,args.include_all96)

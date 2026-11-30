@@ -233,11 +233,19 @@ def native_index(dataset, pol=0, antennas=None):
             raise ValueError("Expected uint8 power with time/antenna/channel/two-pol axes")
         if list(shape) != meta["shape"] or len(meta["antenna_index"]) != shape[1]:
             raise ValueError("Stored shape or antenna metadata mismatch")
+        station_ids = meta["antenna_index"]
+        if (any(type(value) is not int or not 0 <= value < 96 for value in station_ids)
+                or len(set(station_ids)) != len(station_ids)):
+            raise ValueError("Antenna physical IDs must be unique integers in 0..95")
         for name in ["rfi_mask.npy", "ignore_mask.npy"]:
             packed = np.load(folder / name, mmap_mode="r", allow_pickle=False)
             if packed.dtype != np.uint8 or packed.shape != (shape[0], shape[1], (shape[2] + 7) // 8, 2):
                 raise ValueError(f"Invalid channel-packed {name}")
-        bad = set(meta["bad_antennas"])  # These are retained-axis positions, not station IDs.
+        bad_indices = meta["bad_antennas"]
+        if (any(type(value) is not int for value in bad_indices)
+                or len(set(bad_indices)) != len(bad_indices)):
+            raise ValueError("Bad antennas must be unique integer retained-axis indices")
+        bad = set(bad_indices)  # These are retained-axis positions, not station IDs.
         if not bad <= set(range(shape[1])):
             raise ValueError("Bad antenna index outside retained antenna axis")
         selected = list(range(shape[1])) if antennas is None else list(antennas)
@@ -284,9 +292,20 @@ def antenna_mean_power(row):
     """Same-recording/feed mean; cache native means without averaging labels."""
     if hasattr(row, "recording_path") and pd.notna(row.recording_path):
         folder = Path(row.recording_path)
-        stat = (folder / "power.npy").stat()
-        mean = _native_antenna_mean(str(folder), int(row.pol), stat.st_size,
-                                   stat.st_mtime_ns, file_hash(folder / "recording.json"))
+        if hasattr(row, 'native_context_path') and pd.notna(row.native_context_path):
+            if row.native_context_pol != row.pol:
+                raise ValueError('Native context cache polarization differs from target')
+            for path, expected in [(folder/'power.npy', row.native_context_power_sha256),
+                                   (folder/'recording.json', row.native_context_metadata_sha256),
+                                   (Path(row.native_context_path), row.native_context_sha256)]:
+                _verify_linear_file(path, expected)
+            mean = np.load(row.native_context_path, mmap_mode='r', allow_pickle=False)
+            if mean.dtype != np.float32:
+                raise ValueError('Native context cache must preserve float32 power')
+        else:
+            stat = (folder / "power.npy").stat()
+            mean = _native_antenna_mean(str(folder), int(row.pol), stat.st_size,
+                                       stat.st_mtime_ns, file_hash(folder / "recording.json"))
     elif hasattr(row, "cache_input") and pd.notna(row.cache_input):
         mean = decode_cached_channel(row, int(row.pol)+2)
     else:
@@ -371,6 +390,8 @@ def feature_source_signature(row):
              if hasattr(row, 'recording_path') and pd.notna(row.recording_path)
              else [str(row.power_path), str(row.antenna_mean_path)] if bool(row.use_antenna_mean)
              else [str(row.power_path)])
+    if hasattr(row, 'native_context_path') and pd.notna(row.native_context_path):
+        paths.append(str(row.native_context_path))
     return json.dumps([(p, Path(p).stat().st_size, Path(p).stat().st_mtime_ns) for p in paths])
 
 

@@ -32,14 +32,25 @@ The repository contains implementation and output-free notebooks. Datasets, weig
 ## Datasets and models
 
 - **Original synthetic v1:** ten antennas, one X polarization, native power `[4096,10,128,1]`; split by recording. Weeks 1–3 use this dataset.
-- **Injection v2:** measured RFI templates injected into measured backgrounds, two feeds, native images `[4096,384]`. Keep the supplied v2 package and data outside Git.
+- **Injection v2:** generated RFI injections into measured backgrounds, two feeds, native images `[4096,384]`. The corrected export stores 96 antenna slots; flagged antennas are excluded from context. Keep the supplied v2 package and data outside Git.
 - **Unlabelled real data:** human boxes provide coarse masks. Keep source dates/events separate between training and evaluation; filled boxes differ from exact injected-pixel truth.
 
 The original [Global CNN](src/cs163_rfi/global_cnn.py) is a width-8 encoder/decoder without skips. It uses row/column pooling, axial logit context and two input features: local power and aligned ten-antenna mean power from the same polarization. These are not two polarization channels. Preserve its checkpoint and fixed training normalization for same-weights transfer.
 
 Later injection and human-supervised experiments use separate configurations and checkpoints. The [transfer notebook](notebooks/week_10/synthetic_to_real.ipynb) and `synthetic_transfer.py` keep the original synthetic model separate from those studies. Transfer changes the loader and native spatial shape; it preserves feature meanings, learned weights and output coordinates.
 
-For original-synthetic transfer to the injection test split, run `python -m cs163_rfi.synthetic_transfer --injection-test --checkpoint ORIGINAL_WEIGHTS --metadata ORIGINAL_PROVENANCE --data INJECTION_ROOT --output NEW_RESULT_FOLDER`. This evaluates only the 20 held-out recordings, independently for both feeds, using all ten retained antennas for context. It preserves the original fixed normalization and excludes ignored pixels; human-box and injected-pixel labels define different targets.
+For original-synthetic transfer to the corrected injection test split, run:
+
+```bash
+python -m cs163_rfi.synthetic_transfer --injection-test \
+  --checkpoint ORIGINAL_WEIGHTS --metadata ORIGINAL_PROVENANCE \
+  --data FULL96_INJECTION_ROOT --full-array-protocol TARGET_CONTEXT_PROTOCOL \
+  --output NEW_RESULT_FOLDER
+```
+
+The verified protocol preserves the original ten physical target antennas in each of the 20 held-out recordings. Context averages all usable antennas from the 96-axis source, excluding flagged antennas. Both feeds are evaluated separately with unchanged weights, fixed synthetic normalization and native resolution. Exact Pixel AP includes every valid pixel; human boxes and injected-pixel labels define different targets. Omitting `--full-array-protocol` reproduces the historical ten-antenna-context evaluation.
+
+For controlled injection training, use `controlled_injection_data.py` and `controlled_injection.py` as described in [the full-array procedure](docs/context_depth_followup.md#controlled-full-array-correction). The 96 stored antennas provide context; the original ten target antennas per recording remain fixed. Selecting every stored antenna as a training target would create a larger experiment. The older local-only scaling study keeps its original inputs.
 
 ## Implementation
 
@@ -50,6 +61,7 @@ For original-synthetic transfer to the injection test split, run `python -m cs16
 | `experiment.py` | Original grid models, losses, training, metrics and calibration. |
 | `global_cnn.py`, `context_models.py` | Original Global CNN and axial context features. |
 | `real_scaling.py`, `injection_depth.py`, `context_depth.py` | Paired-feed scaling and injection architecture experiments. |
+| `controlled_injection_data.py`, `controlled_injection.py` | Verified physical-target mapping, full-array context, preflight checks and controlled depth reruns. |
 | `weak_data.py`, `weak_learning.py`, `capacity_models.py`, `capacity_training.py`, `capacity_pseudo.py` | Human-data preparation and consensus pseudo-label continuation. |
 | `synthetic_transfer.py`, `transfer_evaluation.py` | Separate original-synthetic and injection-model transfer evaluation. |
 | `ai_label_data.py`, `ai_label_prepare.py`, `ai_label_training.py` | Native automated-label inputs, isolated split and validation-selected architecture grid. |
