@@ -1,0 +1,502 @@
+{
+  "source_commit": "499d4cc231de7996ad9aa8ac821db7e5f8d4abc3",
+  "policy": "Python, shell and configuration copies are exact. Documentation/notebook copies may repair relative links; notebook code cells remain identical. Run established workflows from the repository root using the installed cs163_rfi package; originals remain maintained execution sources.",
+  "files": [
+    {
+      "source": "src/cs163_rfi/global_cnn.py",
+      "copy": "experiments/synthetic/global_cnn.py",
+      "sha256": "c1a2c929c8583ee2776aca266da83a7c1875c127c205b5769aa390de2529e681",
+      "copy_sha256": "c1a2c929c8583ee2776aca266da83a7c1875c127c205b5769aa390de2529e681"
+    },
+    {
+      "source": "src/cs163_rfi/context_models.py",
+      "copy": "experiments/synthetic/context_models.py",
+      "sha256": "3a4bd2694451d2a12c55ab63e0c06b1853038503f2826d589cf58639bfa24159",
+      "copy_sha256": "3a4bd2694451d2a12c55ab63e0c06b1853038503f2826d589cf58639bfa24159"
+    },
+    {
+      "source": "src/cs163_rfi/models.py",
+      "copy": "experiments/synthetic/models.py",
+      "sha256": "5ef13569d69c32384241dc9123027df8dcf112bb14d35e1439be4e7430288761",
+      "copy_sha256": "5ef13569d69c32384241dc9123027df8dcf112bb14d35e1439be4e7430288761"
+    },
+    {
+      "source": "src/cs163_rfi/synthetic_transfer.py",
+      "copy": "experiments/synthetic/synthetic_transfer.py",
+      "sha256": "3a7d9e09ddfa595c504b7db83f9753cb7a0edd1e74e347b1dddde8aac6e91198",
+      "copy_sha256": "3a7d9e09ddfa595c504b7db83f9753cb7a0edd1e74e347b1dddde8aac6e91198"
+    },
+    {
+      "source": "scripts/plot_synthetic_transfer.py",
+      "copy": "experiments/synthetic/scripts/plot_synthetic_transfer.py",
+      "sha256": "668147c87cd2df55230561a2abff66d505abf5d45f329a09223e60ef2902524a",
+      "copy_sha256": "668147c87cd2df55230561a2abff66d505abf5d45f329a09223e60ef2902524a"
+    },
+    {
+      "source": "notebooks/week_10/synthetic_to_real.ipynb",
+      "copy": "experiments/synthetic/notebooks/synthetic_to_real.ipynb",
+      "sha256": "86ec58eb8f2c5a452feb7d29ef303a3a5cb948fb0d0693fb1d0eccabd6a55505",
+      "copy_sha256": "86ec58eb8f2c5a452feb7d29ef303a3a5cb948fb0d0693fb1d0eccabd6a55505"
+    },
+    {
+      "source": "src/cs163_rfi/run_rfi_levels_experiment.py",
+      "copy": "experiments/injection_to_human/run_rfi_levels_experiment.py",
+      "sha256": "faebc1189ef7f78eb80242a2773968f05b1e01ad70cd0e66257441d5ca523790",
+      "copy_sha256": "faebc1189ef7f78eb80242a2773968f05b1e01ad70cd0e66257441d5ca523790"
+    },
+    {
+      "source": "src/cs163_rfi/controlled_injection.py",
+      "copy": "experiments/injection_to_human/controlled_injection.py",
+      "sha256": "76f9502c39a21c7dff5bca789a46b17add032f9d09d4bca50182671f0ecb5994",
+      "copy_sha256": "76f9502c39a21c7dff5bca789a46b17add032f9d09d4bca50182671f0ecb5994"
+    },
+    {
+      "source": "src/cs163_rfi/controlled_injection_data.py",
+      "copy": "experiments/injection_to_human/controlled_injection_data.py",
+      "sha256": "e2c14fb34aadc2c234999eee86835acf25b9608fc0b75fbb99ba7ae647839695",
+      "copy_sha256": "e2c14fb34aadc2c234999eee86835acf25b9608fc0b75fbb99ba7ae647839695"
+    },
+    {
+      "source": "src/cs163_rfi/transfer_evaluation.py",
+      "copy": "experiments/injection_to_human/transfer_evaluation.py",
+      "sha256": "253222e5ba023b630095a713cb4a5e9be6df2202894ce056aca94000497e23ab",
+      "copy_sha256": "253222e5ba023b630095a713cb4a5e9be6df2202894ce056aca94000497e23ab"
+    },
+    {
+      "source": "src/cs163_rfi/context_depth.py",
+      "copy": "experiments/injection_to_human/context_depth.py",
+      "sha256": "9cd80e8347461f3b4be74b35d2c0aa01da9cb73fccfc5a4d15d4789b0a2a73cf",
+      "copy_sha256": "9cd80e8347461f3b4be74b35d2c0aa01da9cb73fccfc5a4d15d4789b0a2a73cf"
+    },
+    {
+      "source": "src/cs163_rfi/injection_depth.py",
+      "copy": "experiments/injection_to_human/injection_depth.py",
+      "sha256": "c51f0612b0c0d2782a00c119b16def28f902079554e06757e5691af162b7c8ec",
+      "copy_sha256": "c51f0612b0c0d2782a00c119b16def28f902079554e06757e5691af162b7c8ec"
+    },
+    {
+      "source": "src/cs163_rfi/real_scaling.py",
+      "copy": "experiments/injection_to_human/real_scaling.py",
+      "sha256": "9f5a0baea3ddadba1f4b0655fafa341f8a6400ece6c8aaf0d2c7d15fc355bd2c",
+      "copy_sha256": "9f5a0baea3ddadba1f4b0655fafa341f8a6400ece6c8aaf0d2c7d15fc355bd2c"
+    },
+    {
+      "source": "src/cs163_rfi/depth_ablation.py",
+      "copy": "experiments/injection_to_human/depth_ablation.py",
+      "sha256": "a28cb9be1e276a231b4d72e50a5def543ced6b986167b2fb88cd0ee62365f2bd",
+      "copy_sha256": "a28cb9be1e276a231b4d72e50a5def543ced6b986167b2fb88cd0ee62365f2bd"
+    },
+    {
+      "source": "scripts/evaluate_controlled_injection.py",
+      "copy": "experiments/injection_to_human/scripts/evaluate_controlled_injection.py",
+      "sha256": "79c367050396b6fe3c112141e04e78b73f1352b68d982310d47a69b0208c0ce8",
+      "copy_sha256": "79c367050396b6fe3c112141e04e78b73f1352b68d982310d47a69b0208c0ce8"
+    },
+    {
+      "source": "scripts/context_depth_transfer.py",
+      "copy": "experiments/injection_to_human/scripts/context_depth_transfer.py",
+      "sha256": "edee97a171b903f948f8a248bc9488cb989f495612cf1dd03ef34771be91cc90",
+      "copy_sha256": "edee97a171b903f948f8a248bc9488cb989f495612cf1dd03ef34771be91cc90"
+    },
+    {
+      "source": "scripts/plot_context_depth.py",
+      "copy": "experiments/injection_to_human/scripts/plot_context_depth.py",
+      "sha256": "1e55b37d785365fd6af2a84ef6ab9e13407a06446580637760f170c545f9ccf4",
+      "copy_sha256": "1e55b37d785365fd6af2a84ef6ab9e13407a06446580637760f170c545f9ccf4"
+    },
+    {
+      "source": "scripts/verify_context_depth.py",
+      "copy": "experiments/injection_to_human/scripts/verify_context_depth.py",
+      "sha256": "20d6ba2233b6bd8e7ac87ee62fc5335a62553975b444dac5cad2e8f13d73705b",
+      "copy_sha256": "20d6ba2233b6bd8e7ac87ee62fc5335a62553975b444dac5cad2e8f13d73705b"
+    },
+    {
+      "source": "scripts/check_real_voltage_decoder.py",
+      "copy": "experiments/injection_to_human/scripts/check_real_voltage_decoder.py",
+      "sha256": "045a5588fa6084349d456663a54abe18404dea97a9c3a5f2f0c83e4f044f3f5d",
+      "copy_sha256": "045a5588fa6084349d456663a54abe18404dea97a9c3a5f2f0c83e4f044f3f5d"
+    },
+    {
+      "source": "notebooks/week_04/two_polarisation_scaling.ipynb",
+      "copy": "experiments/injection_to_human/notebooks/two_polarisation_scaling.ipynb",
+      "sha256": "dca2e9ab75d92ec94a8384da6b443880be902d72fdcd32eea5ff08a9ac2bb5a2",
+      "copy_sha256": "dca2e9ab75d92ec94a8384da6b443880be902d72fdcd32eea5ff08a9ac2bb5a2"
+    },
+    {
+      "source": "notebooks/week_08/injection_model_depth.ipynb",
+      "copy": "experiments/injection_to_human/notebooks/injection_model_depth.ipynb",
+      "sha256": "8e236be0f8743f66430f7f6ad7338947392177d8cb4802ea46a7136bab893481",
+      "copy_sha256": "8e236be0f8743f66430f7f6ad7338947392177d8cb4802ea46a7136bab893481"
+    },
+    {
+      "source": "notebooks/week_10/context_depth_transfer.ipynb",
+      "copy": "experiments/injection_to_human/notebooks/context_depth_transfer.ipynb",
+      "sha256": "ae7cb1b4da23e2f6a6caf81a0f9c096438f1c8324ebb14a245549484af9e1c10",
+      "copy_sha256": "59dd80d8cdb45b4e912ac022f91f497323affa40bb6a16bc86ecde25c217b5b4",
+      "adjustments": "Relative links in documentation/markdown cells repaired for the copied location; code is unchanged."
+    },
+    {
+      "source": "slurm/run_controlled_injection.sh",
+      "copy": "experiments/injection_to_human/slurm/run_controlled_injection.sh",
+      "sha256": "0f812dca862c60f1cf10cfd4799432005cc3c0e143b46d563f49c04e9363f196",
+      "copy_sha256": "0f812dca862c60f1cf10cfd4799432005cc3c0e143b46d563f49c04e9363f196"
+    },
+    {
+      "source": "slurm/run_context_depth.sh",
+      "copy": "experiments/injection_to_human/slurm/run_context_depth.sh",
+      "sha256": "8caf23c1aa938f40a5c4791c11fda8fb61a8f4f32047468c9460ff7523bde256",
+      "copy_sha256": "8caf23c1aa938f40a5c4791c11fda8fb61a8f4f32047468c9460ff7523bde256"
+    },
+    {
+      "source": "slurm/run_context_depth_transfer.sh",
+      "copy": "experiments/injection_to_human/slurm/run_context_depth_transfer.sh",
+      "sha256": "d271b86ae748a3e922740c66fe0825fed1e121e9c18b9cf047318e185266e87b",
+      "copy_sha256": "d271b86ae748a3e922740c66fe0825fed1e121e9c18b9cf047318e185266e87b"
+    },
+    {
+      "source": "slurm/run_injection_depth.sh",
+      "copy": "experiments/injection_to_human/slurm/run_injection_depth.sh",
+      "sha256": "c513f42af8b98b55a3b26465f7f6b9ae5f9e260c3abf2d1bb66fe82f5750f4c1",
+      "copy_sha256": "c513f42af8b98b55a3b26465f7f6b9ae5f9e260c3abf2d1bb66fe82f5750f4c1"
+    },
+    {
+      "source": "slurm/run_real_scaling.sh",
+      "copy": "experiments/injection_to_human/slurm/run_real_scaling.sh",
+      "sha256": "8e70183b507d1dbe1855acf9a70b619784442d9e73e823def518e3bde0435c7f",
+      "copy_sha256": "8e70183b507d1dbe1855acf9a70b619784442d9e73e823def518e3bde0435c7f"
+    },
+    {
+      "source": "docs/context_depth_followup.md",
+      "copy": "experiments/injection_to_human/docs/context_depth_followup.md",
+      "sha256": "b6361bec24d9d5c30c1e05be83b2021774fc8e26cecdc812a964b2e5265dbbc2",
+      "copy_sha256": "b6361bec24d9d5c30c1e05be83b2021774fc8e26cecdc812a964b2e5265dbbc2"
+    },
+    {
+      "source": "src/cs163_rfi/weak_data.py",
+      "copy": "experiments/pseudo_labels/weak_data.py",
+      "sha256": "863b5b6ffc26f613832603e02f640959120de7aef4a0e22754a01e57a7c67538",
+      "copy_sha256": "863b5b6ffc26f613832603e02f640959120de7aef4a0e22754a01e57a7c67538"
+    },
+    {
+      "source": "src/cs163_rfi/weak_learning.py",
+      "copy": "experiments/pseudo_labels/weak_learning.py",
+      "sha256": "00413c0d1c02003b998d804fadf06892d16911dc4f132bb06d6a19ff96b0eb40",
+      "copy_sha256": "00413c0d1c02003b998d804fadf06892d16911dc4f132bb06d6a19ff96b0eb40"
+    },
+    {
+      "source": "src/cs163_rfi/pseudo_learning.py",
+      "copy": "experiments/pseudo_labels/pseudo_learning.py",
+      "sha256": "a61967e0430d1c1ae0a4f961569f15cf3a40a71edf3b65128fc0d4c913b10a46",
+      "copy_sha256": "a61967e0430d1c1ae0a4f961569f15cf3a40a71edf3b65128fc0d4c913b10a46"
+    },
+    {
+      "source": "src/cs163_rfi/context_models.py",
+      "copy": "experiments/pseudo_labels/context_models.py",
+      "sha256": "3a4bd2694451d2a12c55ab63e0c06b1853038503f2826d589cf58639bfa24159",
+      "copy_sha256": "3a4bd2694451d2a12c55ab63e0c06b1853038503f2826d589cf58639bfa24159"
+    },
+    {
+      "source": "src/cs163_rfi/capacity_models.py",
+      "copy": "experiments/pseudo_labels/capacity_models.py",
+      "sha256": "22fd7cf6103a0ef0c74426035fc7687929ea13f98c4ed075f4df8891e2901f9f",
+      "copy_sha256": "22fd7cf6103a0ef0c74426035fc7687929ea13f98c4ed075f4df8891e2901f9f"
+    },
+    {
+      "source": "src/cs163_rfi/capacity_training.py",
+      "copy": "experiments/pseudo_labels/capacity_training.py",
+      "sha256": "e3f1b7e03dbc696013bae7861bbccb091b4d6266a8ac7b9bc96fc66194bbfd2c",
+      "copy_sha256": "e3f1b7e03dbc696013bae7861bbccb091b4d6266a8ac7b9bc96fc66194bbfd2c"
+    },
+    {
+      "source": "src/cs163_rfi/capacity_pseudo.py",
+      "copy": "experiments/pseudo_labels/capacity_pseudo.py",
+      "sha256": "f7b0adff16f72d615d25938e01010bc61e3f721c70529469afced52fe7cac887",
+      "copy_sha256": "f7b0adff16f72d615d25938e01010bc61e3f721c70529469afced52fe7cac887"
+    },
+    {
+      "source": "src/cs163_rfi/capacity_continued.py",
+      "copy": "experiments/pseudo_labels/capacity_continued.py",
+      "sha256": "4b3088fcf66a4431c25718e7c69b1b2989581240fa7f983e40f63fd32e919f89",
+      "copy_sha256": "4b3088fcf66a4431c25718e7c69b1b2989581240fa7f983e40f63fd32e919f89"
+    },
+    {
+      "source": "src/cs163_rfi/capacity_convergence.py",
+      "copy": "experiments/pseudo_labels/capacity_convergence.py",
+      "sha256": "e42486a8bef77798eec1b51220628376f6fa5cec8ac0a7d21f699a9dbb7c2f40",
+      "copy_sha256": "e42486a8bef77798eec1b51220628376f6fa5cec8ac0a7d21f699a9dbb7c2f40"
+    },
+    {
+      "source": "notebooks/week_05/weak_pseudo_learning.ipynb",
+      "copy": "experiments/pseudo_labels/notebooks/weak_pseudo_learning.ipynb",
+      "sha256": "6d34312db543bb933748c91c44e1c33aab7ee2d4b64c6a07c6cf638e42edd189",
+      "copy_sha256": "6d34312db543bb933748c91c44e1c33aab7ee2d4b64c6a07c6cf638e42edd189"
+    },
+    {
+      "source": "notebooks/week_09/weak_capacity_learning.ipynb",
+      "copy": "experiments/pseudo_labels/notebooks/weak_capacity_learning.ipynb",
+      "sha256": "96cd725b686754c510d73ea2f8e83af910dadb3fc362b6966fa268156253fd03",
+      "copy_sha256": "095f47e53b7131b7b776b855cf980d1fccb3d3dda5dd277c0cd75bd016cdd3eb",
+      "adjustments": "Relative links in documentation/markdown cells repaired for the copied location; code is unchanged."
+    },
+    {
+      "source": "slurm/run_weak_gpu.sh",
+      "copy": "experiments/pseudo_labels/slurm/run_weak_gpu.sh",
+      "sha256": "b0dcc6e391737b73ab904912b33cbb1bce0fdbc10aeaf53abb300e285ffb630c",
+      "copy_sha256": "b0dcc6e391737b73ab904912b33cbb1bce0fdbc10aeaf53abb300e285ffb630c"
+    },
+    {
+      "source": "slurm/run_weak_prepare.sh",
+      "copy": "experiments/pseudo_labels/slurm/run_weak_prepare.sh",
+      "sha256": "e0aa6ea5d6583a25bb48007eea1dff28fceebe5da09584dafacce2d0acc835e8",
+      "copy_sha256": "e0aa6ea5d6583a25bb48007eea1dff28fceebe5da09584dafacce2d0acc835e8"
+    },
+    {
+      "source": "slurm/run_capacity_learning.sh",
+      "copy": "experiments/pseudo_labels/slurm/run_capacity_learning.sh",
+      "sha256": "83a66bb41918848e90ce9219652acb40478b806404b2b9a73833ad69da49be43",
+      "copy_sha256": "83a66bb41918848e90ce9219652acb40478b806404b2b9a73833ad69da49be43"
+    },
+    {
+      "source": "docs/multimodel_followup.md",
+      "copy": "experiments/pseudo_labels/docs/multimodel_followup.md",
+      "sha256": "b6dc6bc0b65dd7aa6e2e03cc6339291cb148b22f68103e2d7686a36597fc53d1",
+      "copy_sha256": "85c2de814225ac5d65da51aa4670a56d87e9153fb697e1ff41e553902bd59b9c",
+      "adjustments": "Relative links in documentation/markdown cells repaired for the copied location; code is unchanged."
+    },
+    {
+      "source": "src/cs163_rfi/ai_label_audit.py",
+      "copy": "experiments/ai_labels/ai_label_audit.py",
+      "sha256": "5c54870a8e0bacad73d5e113c9cbb596cc2c1fb2e239513af9a654cdfd100f22",
+      "copy_sha256": "5c54870a8e0bacad73d5e113c9cbb596cc2c1fb2e239513af9a654cdfd100f22"
+    },
+    {
+      "source": "src/cs163_rfi/ai_label_data.py",
+      "copy": "experiments/ai_labels/ai_label_data.py",
+      "sha256": "ff1f611223dcd442fc1a2416603196660de56b34367698acad057be71a1dec83",
+      "copy_sha256": "ff1f611223dcd442fc1a2416603196660de56b34367698acad057be71a1dec83"
+    },
+    {
+      "source": "src/cs163_rfi/ai_label_prepare.py",
+      "copy": "experiments/ai_labels/ai_label_prepare.py",
+      "sha256": "1d74e1be00304b04fe2a6c327a40fb5fdb393031a94d40380e0d98d0c5fdcb80",
+      "copy_sha256": "1d74e1be00304b04fe2a6c327a40fb5fdb393031a94d40380e0d98d0c5fdcb80"
+    },
+    {
+      "source": "src/cs163_rfi/ai_label_training.py",
+      "copy": "experiments/ai_labels/ai_label_training.py",
+      "sha256": "719a98f47a7091c465f6787b1a8926ffe7dc698e89527c2f43a290aa685bf887",
+      "copy_sha256": "719a98f47a7091c465f6787b1a8926ffe7dc698e89527c2f43a290aa685bf887"
+    },
+    {
+      "source": "scripts/ai_label_grid.py",
+      "copy": "experiments/ai_labels/scripts/ai_label_grid.py",
+      "sha256": "d75175bcc0c7bd23a23e5e638b993a41683d6684acb06812331eeee6915a76c2",
+      "copy_sha256": "d75175bcc0c7bd23a23e5e638b993a41683d6684acb06812331eeee6915a76c2"
+    },
+    {
+      "source": "scripts/plot_ai_label_grid.py",
+      "copy": "experiments/ai_labels/scripts/plot_ai_label_grid.py",
+      "sha256": "9769b3fd468d333a5e3f1c03029e7ba1dc2c8d73a4d3a64d25e165a731f0dd5c",
+      "copy_sha256": "9769b3fd468d333a5e3f1c03029e7ba1dc2c8d73a4d3a64d25e165a731f0dd5c"
+    },
+    {
+      "source": "scripts/validate_ai_label_plan.py",
+      "copy": "experiments/ai_labels/scripts/validate_ai_label_plan.py",
+      "sha256": "92d6698cfbf7b33424768031af665044c590e9b8952520d3b08b6c6335f9f745",
+      "copy_sha256": "92d6698cfbf7b33424768031af665044c590e9b8952520d3b08b6c6335f9f745"
+    },
+    {
+      "source": "slurm/ai_label_grid.sh",
+      "copy": "experiments/ai_labels/slurm/ai_label_grid.sh",
+      "sha256": "475ca9b5c56eac2c2e07ff5059c3b37ff3e574bfa710175a5e96ce6789a248d0",
+      "copy_sha256": "475ca9b5c56eac2c2e07ff5059c3b37ff3e574bfa710175a5e96ce6789a248d0"
+    },
+    {
+      "source": "docs/next_experiments.md",
+      "copy": "experiments/ai_labels/docs/next_experiments.md",
+      "sha256": "5c71c3eefb91c03c140fc57156fbdae00d550487bfd7d28799942faf72d8100e",
+      "copy_sha256": "5c71c3eefb91c03c140fc57156fbdae00d550487bfd7d28799942faf72d8100e"
+    },
+    {
+      "source": "src/cs163_rfi/baselines.py",
+      "copy": "experiments/baselines/baselines.py",
+      "sha256": "21877d6eab3dce45efd1b5cd36750ba16d9bab4f857f1533e7254dc9c2c6a263",
+      "copy_sha256": "21877d6eab3dce45efd1b5cd36750ba16d9bab4f857f1533e7254dc9c2c6a263"
+    },
+    {
+      "source": "src/cs163_rfi/flagging.py",
+      "copy": "experiments/baselines/flagging.py",
+      "sha256": "717106df0ed6ea21e9e40376f78bb189bb5b9050c034ca526a787a6ccf50eb0c",
+      "copy_sha256": "717106df0ed6ea21e9e40376f78bb189bb5b9050c034ca526a787a6ccf50eb0c"
+    },
+    {
+      "source": "src/cs163_rfi/statistical_comparison.py",
+      "copy": "experiments/baselines/statistical_comparison.py",
+      "sha256": "bd82d34cb93d166c7d0ed05f996fa58350d26f3d15233c5eca5e15b0952da9c7",
+      "copy_sha256": "bd82d34cb93d166c7d0ed05f996fa58350d26f3d15233c5eca5e15b0952da9c7"
+    },
+    {
+      "source": "src/cs163_rfi/baseline_runtime.py",
+      "copy": "experiments/baselines/baseline_runtime.py",
+      "sha256": "1f63f512bdf630322e5997186285b250b79d900d3011888a81b2a21d2537275a",
+      "copy_sha256": "1f63f512bdf630322e5997186285b250b79d900d3011888a81b2a21d2537275a"
+    },
+    {
+      "source": "src/cs163_rfi/inference_benchmark.py",
+      "copy": "experiments/baselines/inference_benchmark.py",
+      "sha256": "10f769a6035b3535d7fda3392a6de0227126e1578f4a0bfa4de423d7e47be3ad",
+      "copy_sha256": "10f769a6035b3535d7fda3392a6de0227126e1578f4a0bfa4de423d7e47be3ad"
+    },
+    {
+      "source": "src/cs163_rfi/batch_inference_benchmark.py",
+      "copy": "experiments/baselines/batch_inference_benchmark.py",
+      "sha256": "f9bf0b786449d7669064973e3e3fccbf8a305107c13f666efb35d1c39cb868c5",
+      "copy_sha256": "f9bf0b786449d7669064973e3e3fccbf8a305107c13f666efb35d1c39cb868c5"
+    },
+    {
+      "source": "scripts/publication_baselines.py",
+      "copy": "experiments/baselines/scripts/publication_baselines.py",
+      "sha256": "bf58fef3fcf39024a25ea4d38ed215c27d035c9adc328332b300cc33f7de67c7",
+      "copy_sha256": "bf58fef3fcf39024a25ea4d38ed215c27d035c9adc328332b300cc33f7de67c7"
+    },
+    {
+      "source": "scripts/publication_summary.py",
+      "copy": "experiments/baselines/scripts/publication_summary.py",
+      "sha256": "d83bfbd5f248dd85567b2e84e9b72b72d11b3406d2971040a8488fc809e9007a",
+      "copy_sha256": "d83bfbd5f248dd85567b2e84e9b72b72d11b3406d2971040a8488fc809e9007a"
+    },
+    {
+      "source": "scripts/summarize_baseline_runtime.py",
+      "copy": "experiments/baselines/scripts/summarize_baseline_runtime.py",
+      "sha256": "0b17f8158b4dd667192103e7a9110479808400888db2e88559ac9adfca4a38b7",
+      "copy_sha256": "0b17f8158b4dd667192103e7a9110479808400888db2e88559ac9adfca4a38b7"
+    },
+    {
+      "source": "scripts/summarize_batch_runtime.py",
+      "copy": "experiments/baselines/scripts/summarize_batch_runtime.py",
+      "sha256": "03b259517582368babbdc9fa4167db417b9d47386dd9aaed1a622f4c1fa06f59",
+      "copy_sha256": "03b259517582368babbdc9fa4167db417b9d47386dd9aaed1a622f4c1fa06f59"
+    },
+    {
+      "source": "scripts/plot_runtime_comparison.py",
+      "copy": "experiments/baselines/scripts/plot_runtime_comparison.py",
+      "sha256": "1890d0914c1c174f5d52791b5b73cbb1f3413bc7695c3bfe562601941137687c",
+      "copy_sha256": "1890d0914c1c174f5d52791b5b73cbb1f3413bc7695c3bfe562601941137687c"
+    },
+    {
+      "source": "notebooks/week_01/baselines.ipynb",
+      "copy": "experiments/baselines/notebooks/baselines.ipynb",
+      "sha256": "b7c2388b44193ddf0f45dab46a67b5afdfbbfa5565e531adde577adaea6502b8",
+      "copy_sha256": "b7c2388b44193ddf0f45dab46a67b5afdfbbfa5565e531adde577adaea6502b8"
+    },
+    {
+      "source": "slurm/benchmark_baselines.sh",
+      "copy": "experiments/baselines/slurm/benchmark_baselines.sh",
+      "sha256": "a77b66f0ba099a1bcdd6f777d932cffb022e95089786731952a564834c099896",
+      "copy_sha256": "a77b66f0ba099a1bcdd6f777d932cffb022e95089786731952a564834c099896"
+    },
+    {
+      "source": "slurm/benchmark_batch_inference.sh",
+      "copy": "experiments/baselines/slurm/benchmark_batch_inference.sh",
+      "sha256": "d787fbe5fe89d8641d9e939149dab8bb07bd96e92921a5fcb768a64700ab46ac",
+      "copy_sha256": "d787fbe5fe89d8641d9e939149dab8bb07bd96e92921a5fcb768a64700ab46ac"
+    },
+    {
+      "source": "slurm/benchmark_publication.sh",
+      "copy": "experiments/baselines/slurm/benchmark_publication.sh",
+      "sha256": "3dc96723f3afb0b0ac90e7d64b202cb1050e6d1c3de5a3ca84c45018f71df805",
+      "copy_sha256": "3dc96723f3afb0b0ac90e7d64b202cb1050e6d1c3de5a3ca84c45018f71df805"
+    },
+    {
+      "source": "docs/runtime_protocol.md",
+      "copy": "experiments/baselines/docs/runtime_protocol.md",
+      "sha256": "6a1462f68869d1dd81c945714de1f12859e79fb378df8abb6a77ce3bf749e764",
+      "copy_sha256": "98f3b78b9c6cbca44a3146863129c73dfac2ae2c56ad5cbf7aee30a8d8b2820a",
+      "adjustments": "Relative links in documentation/markdown cells repaired for the copied location; code is unchanged."
+    },
+    {
+      "source": "docs/runtime_literature.md",
+      "copy": "experiments/baselines/docs/runtime_literature.md",
+      "sha256": "7cdf236008b6aa5a4085fb78779626c2137d15f4fcefda536734fd0e002a009b",
+      "copy_sha256": "7cdf236008b6aa5a4085fb78779626c2137d15f4fcefda536734fd0e002a009b"
+    },
+    {
+      "source": "scripts/weak_learning/check_notebook.py",
+      "copy": "experiments/pseudo_labels/scripts/weak_learning/check_notebook.py",
+      "sha256": "1b52346ab0ae7b0f2bcd8e1f8bde11a3c3b105d5522da46808e5e5c00b6a0f06",
+      "copy_sha256": "1b52346ab0ae7b0f2bcd8e1f8bde11a3c3b105d5522da46808e5e5c00b6a0f06"
+    },
+    {
+      "source": "scripts/weak_learning/plot_learning_curves.py",
+      "copy": "experiments/pseudo_labels/scripts/weak_learning/plot_learning_curves.py",
+      "sha256": "ccea1bf27923d6cdae904bfa89ca4bf263e4bb84e57ef3f388c36e9b08100433",
+      "copy_sha256": "ccea1bf27923d6cdae904bfa89ca4bf263e4bb84e57ef3f388c36e9b08100433"
+    },
+    {
+      "source": "scripts/weak_learning/plot_student_changes.py",
+      "copy": "experiments/pseudo_labels/scripts/weak_learning/plot_student_changes.py",
+      "sha256": "57c6e2f3c49222dd0960e5ada4676cb464ca35c82ed5df8207c3ab7bb76c73dd",
+      "copy_sha256": "57c6e2f3c49222dd0960e5ada4676cb464ca35c82ed5df8207c3ab7bb76c73dd"
+    },
+    {
+      "source": "scripts/weak_learning/plot_summary.py",
+      "copy": "experiments/pseudo_labels/scripts/weak_learning/plot_summary.py",
+      "sha256": "defa152d904f9b1c67373e987963473e1f79ee304127d97e7321dc685e406fc0",
+      "copy_sha256": "defa152d904f9b1c67373e987963473e1f79ee304127d97e7321dc685e406fc0"
+    },
+    {
+      "source": "scripts/weak_learning/preflight.py",
+      "copy": "experiments/pseudo_labels/scripts/weak_learning/preflight.py",
+      "sha256": "f80618b790e8ce239ef33266e77eff7b026c1198ed95dd430ec56630a0f06953",
+      "copy_sha256": "f80618b790e8ce239ef33266e77eff7b026c1198ed95dd430ec56630a0f06953"
+    },
+    {
+      "source": "scripts/weak_learning/verify.py",
+      "copy": "experiments/pseudo_labels/scripts/weak_learning/verify.py",
+      "sha256": "e45dd8b6015152e7db538667c4dceca2ee6ad4b29ef0cc8183122b6e885a6be3",
+      "copy_sha256": "e45dd8b6015152e7db538667c4dceca2ee6ad4b29ef0cc8183122b6e885a6be3"
+    },
+    {
+      "source": "scripts/weak_learning/visualize_errors.py",
+      "copy": "experiments/pseudo_labels/scripts/weak_learning/visualize_errors.py",
+      "sha256": "e54815cbbac8e03e1d5cc0c7ec735e03d6792376466ba53f9b0825d810ce0ae3",
+      "copy_sha256": "e54815cbbac8e03e1d5cc0c7ec735e03d6792376466ba53f9b0825d810ce0ae3"
+    },
+    {
+      "source": "scripts/capacity_learning/finalize.py",
+      "copy": "experiments/pseudo_labels/scripts/capacity_learning/finalize.py",
+      "sha256": "b4015b6fafa2cd0c8d606f3ea90cb7a9ce499df54c18767d9ebc908e17d28965",
+      "copy_sha256": "b4015b6fafa2cd0c8d606f3ea90cb7a9ce499df54c18767d9ebc908e17d28965"
+    },
+    {
+      "source": "scripts/capacity_learning/plot_learning_curves.py",
+      "copy": "experiments/pseudo_labels/scripts/capacity_learning/plot_learning_curves.py",
+      "sha256": "06cffbcb4d721b5df031f3e4147fbcac6dafb906b5d73a2e7fc6824143bf547e",
+      "copy_sha256": "06cffbcb4d721b5df031f3e4147fbcac6dafb906b5d73a2e7fc6824143bf547e"
+    },
+    {
+      "source": "scripts/capacity_learning/preflight.py",
+      "copy": "experiments/pseudo_labels/scripts/capacity_learning/preflight.py",
+      "sha256": "c91f7d426a3dee9a8e9d504e6cf66822931a6474575cc4d0ad467ecf3a999dc5",
+      "copy_sha256": "c91f7d426a3dee9a8e9d504e6cf66822931a6474575cc4d0ad467ecf3a999dc5"
+    },
+    {
+      "source": "scripts/capacity_learning/prepare.py",
+      "copy": "experiments/pseudo_labels/scripts/capacity_learning/prepare.py",
+      "sha256": "8b862f9de600bb95c1f8da56c76e040010e48162d89a5380d7c14bfdee4f3d6b",
+      "copy_sha256": "8b862f9de600bb95c1f8da56c76e040010e48162d89a5380d7c14bfdee4f3d6b"
+    },
+    {
+      "source": "scripts/capacity_learning/verify.py",
+      "copy": "experiments/pseudo_labels/scripts/capacity_learning/verify.py",
+      "sha256": "fb5afec9b73b611f157dfd62db8761dc4f4d1b4e3be17574bf8ad97413a7e96e",
+      "copy_sha256": "fb5afec9b73b611f157dfd62db8761dc4f4d1b4e3be17574bf8ad97413a7e96e"
+    },
+    {
+      "source": "configs/ai_label_grid.json",
+      "copy": "experiments/ai_labels/configs/ai_label_grid.json",
+      "sha256": "ac24bc6c6b289109fd7dbc7ecae5039fcea2663e33c05279269eff2a5842126d",
+      "copy_sha256": "ac24bc6c6b289109fd7dbc7ecae5039fcea2663e33c05279269eff2a5842126d"
+    }
+  ]
+}

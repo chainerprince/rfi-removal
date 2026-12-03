@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "status": "approved",
+  "model_class": "cs163_rfi.capacity_models.CapacitySegmentationModel",
+  "grid": {
+    "use_skips": [
+      false,
+      true
+    ],
+    "base": [
+      8,
+      16
+    ],
+    "convolutions_per_block": [
+      2,
+      4
+    ]
+  },
+  "fixed": {
+    "input_channels": [
+      "local_B",
+      "local_A",
+      "antenna_mean_B",
+      "antenna_mean_A"
+    ],
+    "output_channels": [
+      "local_B",
+      "local_A"
+    ],
+    "shape_time_frequency": [
+      4096,
+      384
+    ],
+    "axial_feature_pooling": true,
+    "axial_logit_mix": true,
+    "context_antennas": 96,
+    "context_includes_target": true,
+    "normalization": "per_image_per_feature_channel_median_iqr",
+    "iqr_divisor": 1.3489795003921634,
+    "scale_floor_stored_power_units": 1.0,
+    "loss": "unweighted_masked_bce_with_logits",
+    "optimizer": "Adam",
+    "learning_rate": 0.0003,
+    "batch_size": 1,
+    "selection_metric": "validation_pooled_pixel_ap_65536_bins",
+    "seed": 163,
+    "initialization": "random_seeded_no_human_label_weights"
+  },
+  "screen": {
+    "epochs_per_candidate": 10,
+    "retain_candidates": 2,
+    "same_training_data_and_update_budget": true,
+    "selection_uses_human_132": false
+  },
+  "finalists": {
+    "continue_screen_checkpoints": true,
+    "max_total_epochs": 60,
+    "minimum_total_epochs": 20,
+    "patience": 10,
+    "significant_ap_delta": 0.001,
+    "checkpoint": "maximum_validation_ap",
+    "optional_confirmation_seeds": [
+      164,
+      165
+    ],
+    "tie_absolute_ap_tolerance": 0.001,
+    "tie_rule": "lower_same_gpu_native_resolution_median_forward_latency"
+  },
+  "evaluation": {
+    "external_human_frames": 132,
+    "per_feed_and_pooled": true,
+    "threshold": "validation_valid_negative_fpr_at_most_0.001",
+    "test_used_for_selection": false,
+    "additional_model_size_and_latency_reporting": true
+  },
+  "launch_requires": [
+    "versioned_ai_label_manifest_and_generator_provenance",
+    "native_power_and_all96_aligned_context_available",
+    "explicit_pixel_validity_and_label_exhaustiveness",
+    "frozen_source_group_train_validation_split",
+    "all132_human_frames_excluded_from_training_and_selection",
+    "source_overlap_audit_against_all132",
+    "robust_dataset_adapter_implemented_and_verified",
+    "native_resolution_forward_backward_and_mask_alignment_passed",
+    "gpu_memory_runtime_and_storage_estimate_accepted"
+  ],
+  "data": {
+    "ai_label_root": "/resnick/groups/mlprojects/rfi-removal-project/cs163-rfi-dsa110-v2.0/data/unlabelled-200-v3/python-annotated",
+    "train_validation_ratio": [
+      0.8,
+      0.2
+    ],
+    "group_by": "observing_date",
+    "same_split_for_all_candidates": true,
+    "exclude_human_evaluation_frames_and_source_blocks": true,
+    "human_evaluation_frames": 132,
+    "format_and_provenance": "verified_native_frame_mapping_and_deterministic_RGB_heuristic",
+    "label_format": "inclusive_integer_boxes_from_rendered_RGB_heuristics",
+    "human_source_block_exclusion": true,
+    "human_source_event_exclusion": true,
+    "shared_event_limitation": "Corrected v3 cohort has no exact-frame, source-block or source-event overlap with human evaluation.",
+    "expected_ai_frames_after_exclusion": 200,
+    "expected_train_frames": 160,
+    "expected_validation_frames": 40
+  }
+}

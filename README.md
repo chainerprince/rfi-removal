@@ -1,6 +1,16 @@
 # RFI detection — CS163
 
-Detect interference in native time × frequency power images. Read the notebooks in week order. Week 1 is supplied starter code; Weeks 2–3 contain the team's experiments.
+Detect interference in native time × frequency power images. Start with the [project directions](experiments/README.md) to find the implementation, configuration and launchers for each line of work.
+
+| Direction | Scope |
+| --- | --- |
+| [Synthetic](experiments/synthetic/README.md) | Original synthetic Global CNN with axial pooling and antenna-mean context. |
+| [Injection to human](experiments/injection_to_human/README.md) | Injection training/validation and frozen evaluation on human-labelled observations. |
+| [Pseudo labels](experiments/pseudo_labels/README.md) | Human-only baselines and controls, CNN/U-Net teacher–student learning, and larger models. |
+| [AI labels](experiments/ai_labels/README.md) | Training on automatically generated boxes; label provenance and architecture selection. |
+| [Baselines](experiments/baselines/README.md) | Statistical detectors and matched performance/runtime comparisons. |
+
+Experiment folders contain copies of the relevant Python files, notebooks, configurations and launchers. Shared implementations in `src/cs163_rfi/` remain the maintained execution sources; see the [copy and execution notes](experiments/README.md#copies-and-execution). The weekly notebooks below preserve the project history. Week 1 is supplied starter code; Weeks 2–3 contain the team's early experiments.
 
 | Week | Notebook | Purpose |
 | --- | --- | --- |
