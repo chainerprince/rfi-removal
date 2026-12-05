@@ -50,3 +50,7 @@ INJECTION_DATA_DIR = _optional_path("RFI_INJECTION_DATA_DIR")
 REAL_BACKGROUNDS_DIR = _optional_path("RFI_REAL_BACKGROUNDS_DIR")
 INJECTION_DEMO_DIR = _optional_path("RFI_INJECTION_DEMO_DIR")
 WEAK_DATA_DIR = _optional_path("RFI_WEAK_DATA_DIR")
+
+# Global CNN failure analysis (cs163_rfi.failure_*): the supplied v2 kit and the full-96 injection export.
+KIT_DIR = _optional_path("RFI_KIT_DIR")
+FULL96_INJECTION_DIR = _optional_path("RFI_FULL96_INJECTION_DIR")

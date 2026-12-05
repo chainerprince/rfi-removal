@@ -497,6 +497,60 @@
       "copy": "experiments/ai_labels/configs/ai_label_grid.json",
       "sha256": "ac24bc6c6b289109fd7dbc7ecae5039fcea2663e33c05279269eff2a5842126d",
       "copy_sha256": "ac24bc6c6b289109fd7dbc7ecae5039fcea2663e33c05279269eff2a5842126d"
+    },
+    {
+      "source": "src/cs163_rfi/failure_common.py",
+      "copy": "experiments/injection_to_human/failure_common.py",
+      "sha256": "cfb33660a7d298cf1ea36d9bf4d289645e34f1c7378a509ba332822dda1461d9",
+      "copy_sha256": "cfb33660a7d298cf1ea36d9bf4d289645e34f1c7378a509ba332822dda1461d9"
+    },
+    {
+      "source": "src/cs163_rfi/failure_event_recall.py",
+      "copy": "experiments/injection_to_human/failure_event_recall.py",
+      "sha256": "acdeba674d12267eb13a2ca994bc61bfeb4fb81611063a2b54118ac191465c5c",
+      "copy_sha256": "acdeba674d12267eb13a2ca994bc61bfeb4fb81611063a2b54118ac191465c5c"
+    },
+    {
+      "source": "src/cs163_rfi/failure_injected_inr.py",
+      "copy": "experiments/injection_to_human/failure_injected_inr.py",
+      "sha256": "063bdf8cc94776b916f8b870693932a7b590ce169173a7df5c3a0a0462468efc",
+      "copy_sha256": "063bdf8cc94776b916f8b870693932a7b590ce169173a7df5c3a0a0462468efc"
+    },
+    {
+      "source": "src/cs163_rfi/failure_gallery.py",
+      "copy": "experiments/injection_to_human/failure_gallery.py",
+      "sha256": "a35e70e860565dd43fafc605bf100143dde1db033a48f4e221f41866cf6d3db8",
+      "copy_sha256": "a35e70e860565dd43fafc605bf100143dde1db033a48f4e221f41866cf6d3db8"
+    },
+    {
+      "source": "src/cs163_rfi/failure_human.py",
+      "copy": "experiments/injection_to_human/failure_human.py",
+      "sha256": "0ff831c2066c3236423e6d7a0edf145278e45eb28610759b990beb2a4044fbbc",
+      "copy_sha256": "0ff831c2066c3236423e6d7a0edf145278e45eb28610759b990beb2a4044fbbc"
+    },
+    {
+      "source": "notebooks/week_10/combined_failure_analysis.ipynb",
+      "copy": "experiments/injection_to_human/notebooks/combined_failure_analysis.ipynb",
+      "sha256": "7a43a114bcc742e134f6b99aaf5646c44deecb825ee09cfc66df046bbab60813",
+      "copy_sha256": "a18ad3c91192f888589294c6c4dc33fcf0b6d9e5593625a254f5fe3c617b0ac9"
+    },
+    {
+      "source": "slurm/run_failure_analysis.sh",
+      "copy": "experiments/injection_to_human/slurm/run_failure_analysis.sh",
+      "sha256": "a2aa827ca8f7519a86691b9c38c249d0e0db28df0201b0a6d996c34c25457453",
+      "copy_sha256": "a2aa827ca8f7519a86691b9c38c249d0e0db28df0201b0a6d996c34c25457453"
+    },
+    {
+      "source": "src/cs163_rfi/failure_train.py",
+      "copy": "experiments/injection_to_human/failure_train.py",
+      "sha256": "fb3a5863f75642e2b55e7f41bc9a2723c0784ec7aa971d24c8d949499e1cb1e2",
+      "copy_sha256": "fb3a5863f75642e2b55e7f41bc9a2723c0784ec7aa971d24c8d949499e1cb1e2"
+    },
+    {
+      "source": "slurm/train_gcnn_inj96.sh",
+      "copy": "experiments/injection_to_human/slurm/train_gcnn_inj96.sh",
+      "sha256": "229f7e07fcb2983b187fc965b80c4ce623a70b57fb0d757466b399909f08af42",
+      "copy_sha256": "229f7e07fcb2983b187fc965b80c4ce623a70b57fb0d757466b399909f08af42"
     }
   ]
 }

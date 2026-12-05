@@ -31,6 +31,7 @@ Experiment folders contain copies of the relevant Python files, notebooks, confi
 | 9 | [Larger models and pseudo-label continuation](notebooks/week_09/weak_capacity_learning.ipynb) | Wider/deeper axial CNN/U-Net with fixed data; best-teacher versus sequential-student learning and human-only controls. |
 | 10 | [Original synthetic-to-real transfer](notebooks/week_10/synthetic_to_real.ipynb) | Original Global CNN on synthetic data and 132 real frames. |
 | 10 | [Context-controlled depth and transfer](notebooks/week_10/context_depth_transfer.ipynb) | Validation-selected 2/4/8-layer comparison and frozen-weight transfer. |
+| 10 | [Global CNN failure analysis](notebooks/week_10/combined_failure_analysis.ipynb) | Where the injection-trained Global CNN (`gcnn_inj96`) loses pixel AP on the injected test split and the human-labelled frames: recall by strength, label cuts, Shapley split of the AP gap, example frames. Retrain its weights with `sbatch slurm/train_gcnn_inj96.sh`; regenerate its results with `sbatch slurm/run_failure_analysis.sh`. |
 
 
 ## Run
@@ -75,6 +76,7 @@ For controlled injection training, use `controlled_injection_data.py` and `contr
 | `weak_data.py`, `weak_learning.py`, `capacity_models.py`, `capacity_training.py`, `capacity_pseudo.py` | Human-data preparation and consensus pseudo-label continuation. |
 | `synthetic_transfer.py`, `transfer_evaluation.py` | Separate original-synthetic and injection-model transfer evaluation. |
 | `ai_label_data.py`, `ai_label_prepare.py`, `ai_label_training.py` | Native automated-label inputs, isolated split and validation-selected architecture grid. |
+| `failure_common.py`, `failure_train.py`, `failure_event_recall.py`, `failure_injected_inr.py`, `failure_gallery.py`, `failure_human.py` | Global CNN failure analysis: training of `gcnn_inj96`, scores, exact re-simulated injection power, measured box excess, AP decompositions and example frames (needs `RFI_KIT_DIR` and `RFI_FULL96_INJECTION_DIR`). |
 
 Choose checkpoints and thresholds on validation data, freeze those choices, then evaluate test. Pixel AP summarizes ranked scores; thresholded precision, recall and FPR depend on the selected cutoff. Statistical flag-output AP and CNN probability-score AP use different score representations. See weekly notebook introductions for each experiment's protocol.
 

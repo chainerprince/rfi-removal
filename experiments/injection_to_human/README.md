@@ -15,6 +15,7 @@ Train and select models using RFI injected into measured backgrounds, then evalu
 | Context/depth follow-up | [context_depth.py](context_depth.py) | [context_depth_transfer.ipynb](notebooks/context_depth_transfer.ipynb) |
 | Historical local-only depth sweep | [injection_depth.py](injection_depth.py) | [Week 8 protocol](../../notebooks/week_08/README.md) |
 | Historical paired-feed scaling | [real_scaling.py](real_scaling.py) | [two_polarisation_scaling.ipynb](notebooks/two_polarisation_scaling.ipynb) |
+| Global CNN failure analysis (injected test split and human frames) | [failure_common.py](failure_common.py), [failure_train.py](failure_train.py), [failure_event_recall.py](failure_event_recall.py), [failure_injected_inr.py](failure_injected_inr.py), [failure_gallery.py](failure_gallery.py), [failure_human.py](failure_human.py) | [combined_failure_analysis.ipynb](notebooks/combined_failure_analysis.ipynb), [train_gcnn_inj96.sh](slurm/train_gcnn_inj96.sh), [run_failure_analysis.sh](slurm/run_failure_analysis.sh) |
 
 ## Configuration and standing
 
