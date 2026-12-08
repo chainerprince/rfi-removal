@@ -1,24 +1,30 @@
-"""Shared data access and scoring for the Global CNN failure analysis.
+"""Shared data access and scoring for the failure analysis (notebooks/week_10/combined_failure_analysis.ipynb).
 
-The analysis (notebooks/week_10/combined_failure_analysis.ipynb) studies one Global CNN retrained on
-injected data with full-array context (``gcnn_inj96``) on two test sets:
+Models (``MODELS``): ``best_weights``, the AI-label grid winner of ``cs163_rfi.ai_label_training``
+(``cnn_b16_d4``; input = this antenna's two feeds and the mean of ALL 96 antennas, bad ones included), and
+Global CNNs retrained on injected data (``gcnn_inj96``: mean over the good antennas only). Test sets:
 
-* the injected full-96 test split: 20 recordings x 10 target antennas x 2 polarisations = 400 frames,
-  injected-pixel labels;
-* the human-labelled v1 frames: 132 frames with human boxes (every pixel in a box counts as RFI).
+* ``injected_full96_test``: the injected full-96 test split, 20 recordings x 10 target antennas x
+  2 polarisations = 400 frames, injected-pixel labels;
+* ``v1_human``: the 132 human-labelled v1 frames (every pixel in a human box counts as RFI);
+* ``ai_labelled``: 132 frames boxed by the kit's ``scripts/annotate_rfi-v1.py`` (the generator of the
+  labels ``best_weights`` was trained on), drawn from raw blocks not used by any earlier frame batch
+  (kit ``data/unlabelled-132-v4``: ``make_frames.py --exclude-by block --seed 166`` over v1, v2 and v3).
 
 Folders come from ``.env`` through ``cs163_rfi.paths``:
 
 ``RFI_FULL96_INJECTION_DIR``
     ``injected-two-pol-joint-v2-full96`` (dataset.csv, target_context_protocol.json, recordings/).
 ``RFI_KIT_DIR``
-    the supplied cs163-rfi-dsa110 v2 kit: ``data/unlabelled-200-v1`` (the 132 human-labelled frames) and
-    ``data/unlabelled-v1`` (their raw blocks, for the antenna mean). Re-running the injection also needs
+    the supplied cs163-rfi-dsa110 v2 kit: ``data/unlabelled-200-v1`` (the 132 human-labelled frames),
+    ``data/unlabelled-132-v4`` (the AI-labelled frames, boxes in ``python-annotated/boxes.json``),
+    ``scripts/annotate_rfi-v1.py`` (the heuristic labeller) and ``data/unlabelled-v1`` (the raw blocks). Re-running the injection also needs
     the kit's ``dsa110_rfi`` package installed in the runtime (``pip install -e $RFI_KIT_DIR``).
 ``RFI_CHECKPOINTS_ROOT``
     ``<RFI_NAME>/failure_analysis/<model>.pt`` (``paths.CHECKPOINT_DIR``): the trained weights.
 
-The Global CNN architecture is ``cs163_rfi/global_cnn.py`` in this repository.
+The architectures are in this repository: ``cs163_rfi/global_cnn.py`` (Global CNN) and
+``cs163_rfi.capacity_models`` built by ``cs163_rfi.ai_label_training.build`` (``best_weights``).
 
 Generated results go to ``results/failure_analysis/`` (ignored by Git).
 
@@ -41,9 +47,14 @@ NBINS = 4096
 RESULTS = paths.RESULTS_DIR / "failure_analysis"
 INJECTED = RESULTS / "injected"
 HUMAN = RESULTS / "human"
+AI_LABELLED = RESULTS / "ai_labelled"
 CHECKPOINTS = paths.CHECKPOINT_DIR / "failure_analysis"
 # Second model input: mean power over this antenna and 9 others ("10") or over every good antenna ("all").
 GCNN_MEAN = {"gcnn_inj": "10", "gcnn96": "all", "gcnn_inj96": "all", "gcnn_inj96_sim": "all"}
+MODELS = ["best_weights", *GCNN_MEAN]
+# Boxed test sets of real frames: kit data folder, results folder, who drew the boxes.
+BOXED = {"v1_human": dict(dir="unlabelled-200-v1", out=HUMAN, by="Human"),
+         "ai_labelled": dict(dir="unlabelled-132-v4", out=AI_LABELLED, by="AI (heuristic)")}
 
 # 4-bit complex byte -> power, as in the kit's scripts/make_frames.py
 _c = np.arange(256, dtype=np.uint8)
@@ -125,7 +136,36 @@ def recorded_background(background_id, recorded_split):
         D.list_backgrounds = orig
 
 
-# ============================================================================ human-labelled v1 frames
+# ============================================================================ boxed real frames
+
+def frames(test):
+    """Frames of a boxed test set (``BOXED``): id, block, antenna, pol and boxes (x0, y0, x1, y1, type)."""
+    return human_frames() if test == "v1_human" else ai_frames()
+
+
+def frame_power(test, frame):
+    """(4096 time, 384 channel) uint8 power of one frame of a boxed test set."""
+    return np.load(kit_dir() / "data" / BOXED[test]["dir"] / "power" / f"{frame['id']:04d}.npy")
+
+
+def ai_frames():
+    """The 132 AI-labelled frames, boxed by the kit's annotate_rfi-v1.py (inclusive integer boxes, typed by
+    the detector), as (x0, y0, x1, y1, type) with exclusive x1/y1."""
+    d = kit_dir() / "data" / BOXED["ai_labelled"]["dir"]
+    boxes = json.load(open(d / "python-annotated" / "boxes.json"))
+    return [dict(id=f["id"], block=f["block_id"], antenna=f["antenna"], pol=f["pol"],
+                 boxes=[(b["box"][0], b["box"][1], b["box"][2] + 1, b["box"][3] + 1, b["type"])
+                        for b in boxes[f"{f['id']:04d}.png"]])
+            for f in json.load(open(d / "manifest.json"))["frames"]]
+
+
+def box_mask(frame):
+    """(384, 4096) bool: every pixel inside one of the frame's boxes."""
+    m = np.zeros((H, W), bool)
+    for x0, y0, x1, y1, _ in frame["boxes"]:
+        m[y0:y1, x0:x1] = True
+    return m
+
 
 def human_frames():
     """The 132 completed human annotations (2 'uncertain' left out): id, block, antenna, pol and boxes.
@@ -152,14 +192,20 @@ def human_frames():
 
 
 def human_power(frame):
-    """(4096 time, 384 channel) uint8 power of one frame."""
-    return np.load(kit_dir() / "data" / "unlabelled-200-v1" / "power" / f"{frame['id']:04d}.npy")
+    """(4096 time, 384 channel) uint8 power of one human-labelled frame."""
+    return frame_power("v1_human", frame)
 
 
 def block_power(block, pol):
     """(4096, 96, 384) uint8 power of every antenna in one raw block and polarisation."""
     raw = np.load(kit_dir() / "data" / "unlabelled-v1" / f"{block}.raw.npy", mmap_mode="r").reshape(2048, 96, H, 2, 2)
     return PLUT[np.ascontiguousarray(raw[..., pol])].transpose(0, 3, 1, 2).reshape(W, 96, H)
+
+
+def block_power_all(block):
+    """(4096, 96, 384, 2) uint8 power of every antenna and both polarisations of one raw block (the layout of
+    the injected recordings' power.npy)."""
+    return np.stack([block_power(block, q) for q in (0, 1)], axis=-1)
 
 
 # ============================================================================ antenna mean and model
@@ -203,6 +249,61 @@ def gcnn_logits(gcnn, power, mean, device):
     x = mod.make_global_features(power, mean, norm)                           # (2, 4096, 384)
     with torch.inference_mode():
         return net(torch.from_numpy(x[None]).to(device))[0, 0].float().cpu().numpy().T
+
+
+class Scorer:
+    """Scores frames of one block or recording with a model's own second input.
+
+    ``set_block(power, good)`` once per block: power (4096, 96, 384, 2) uint8, good = the antennas a Global CNN
+    may average (None: all; its own factor-2 rule then drops dead and hot ones). ``frame(antenna, pol,
+    frame_id)`` -> (384, 4096) float32 logits.
+
+    * Global CNN: this antenna's power and the mean over the good antennas (``GCNN_MEAN``), one feed at a time.
+    * ``best_weights``: [this antenna's B, A, mean of ALL 96 antennas B, A], each normalised by its own
+      median / IQR (``ai_label_data.normalize_features``), as in ``ai_label_training``; both feeds at once.
+      The 96-antenna mean includes bad antennas because the model was trained that way.
+    """
+
+    def __init__(self, model, device):
+        self.model, self.device = model, device
+        if model == "best_weights":
+            import torch
+            from .ai_label_training import build
+            torch.backends.cudnn.allow_tf32 = False           # as in training (ai_label_training.setup)
+            torch.backends.cuda.matmul.allow_tf32 = False
+            ck = torch.load(CHECKPOINTS / f"{model}.pt", map_location="cpu", weights_only=False)
+            self.net = build(ck["config"], device)
+            self.net.load_state_dict(ck["model"], strict=True)
+            self.net.eval()
+        else:
+            self.net = load_gcnn(model, device)
+
+    def set_block(self, power, good=None):
+        self.power, self.good, self.cache = power, list(range(96)) if good is None else list(good), {}
+        if self.model == "best_weights":                    # as cs163_rfi.weak_data.antenna_mean: sum / 96
+            self.mean = (power.sum(axis=1, dtype=np.uint32).astype(np.float32) / np.float32(96)).transpose(2, 0, 1)
+        else:
+            self.mean = {}
+
+    def frame(self, antenna, pol, frame_id=0):
+        if self.model == "best_weights":
+            if antenna not in self.cache:
+                import torch
+                from .ai_label_data import normalize_features
+                local = self.power[:, antenna].transpose(2, 0, 1).astype(np.float32)        # (2, 4096, 384)
+                x, _ = normalize_features(np.concatenate([local, self.mean]))
+                with torch.inference_mode():
+                    z = self.net(torch.from_numpy(x)[None].to(self.device))[0].float().cpu().numpy()
+                self.cache[antenna] = z                                                    # (2, 4096, 384)
+            return self.cache[antenna][pol].T
+        pq = self.power[..., pol][:, self.good]
+        if GCNN_MEAN[self.model] == "all":
+            if pol not in self.mean:
+                self.mean[pol] = antenna_mean_all(pq)
+            mean = self.mean[pol]
+        else:
+            mean = antenna_mean(pq, self.good.index(antenna), frame_id)
+        return gcnn_logits(self.net, self.power[:, antenna, :, pol], mean, self.device)
 
 
 def default_device(device=None):

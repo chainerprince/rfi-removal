@@ -1,5 +1,6 @@
-"""Where a Global CNN loses AP on the human-labelled v1 frames (132 frames, 459 boxes): the injected-set
-experiments of notebooks/week_10/combined_failure_analysis.ipynb, adapted to boxes and real data.
+"""Where a model loses AP on boxed real frames: the human-labelled v1 frames (132 frames, 459 boxes) or the
+AI-labelled frames (132 frames boxed by annotate_rfi-v1.py); select the set with use(test) or --test. The
+injected-set experiments of failure_injected_inr, adapted to boxes and real data.
 
 There is no injected power here, so RFI strength is MEASURED from the frame:
   * level of a channel = mean power of its pixels outside every box (channels with < 400 such pixels are
@@ -12,14 +13,14 @@ Clean pixels are split three ways: within +-2 px of a box ("near"); else in a ch
 stands out >= 5 robust sigma although nothing there is boxed ("unboxed": a line or burst the annotator did not
 box); else "noise".
 
-Run from the repository root (python -m cs163_rfi.failure_human <command> --model gcnn_inj96):
+Run from the repository root (python -m cs163_rfi.failure_human <command> --model gcnn_inj96 [--test ai_labelled]):
 
-  predict    GPU or CPU, ~5 GB. Scores the 132 frames (antenna mean from their raw blocks)
-             -> results/failure_analysis/human/preds/v1_human__<model>.npy (132, 384, 4096) float16 logits
-  prepare    CPU. -> results/failure_analysis/human/v1_human__<model>.npz
+  predict    GPU or CPU, ~5 GB. Scores the 132 frames (second input from their raw blocks, common.Scorer)
+             -> results/failure_analysis/<human|ai_labelled>/preds/<test>__<model>.npy (132, 384, 4096) float16
+  prepare    CPU. -> results/failure_analysis/<human|ai_labelled>/<test>__<model>.npz
   recall     plot: recall of each box against its measured excess
   cut        plot: AP when only box pixels with estimated excess >= cut count (the rest ignored)
-  decompose  plot: Shapley split of the missing AP over the error categories
+  decompose  plot: Shapley split of the missing AP over the error categories (shapley(model): the numbers)
   gallery    CPU, ~3 GB. Saves the frames of select() (with their antenna mean) for show(model, k)
   render     PNGs of the gallery, for a quick look outside the notebook
 """
@@ -33,6 +34,13 @@ from . import failure_common as common
 
 TEST = "v1_human"
 OUT = common.HUMAN
+BOXES_BY = "Human"
+
+
+def use(test):
+    """Analyse another boxed test set of common.BOXED ("v1_human" or "ai_labelled")."""
+    global TEST, OUT, BOXES_BY
+    TEST, OUT, BOXES_BY = test, common.BOXED[test]["out"], common.BOXED[test]["by"]
 NEAR = 5                                 # +-2 px, as in failure_injected_inr
 SIGMA = 5.0                              # unboxed channel / time sample: >= this many robust sigma
 FAINT = 0.2                              # as failure_injected_inr.FAINT
@@ -96,21 +104,20 @@ def frame_quantities(power_tc, boxes):
 
 
 def predict(model, device=None):
-    """Logits of the 132 frames, one raw-block read per (block, polarisation)."""
+    """Logits of the 132 frames, one raw-block read per block."""
     import time
     device = common.default_device(device)
-    net = common.load_gcnn(model, device)
-    frames = common.human_frames()
+    scorer = common.Scorer(model, device)
+    frames = common.frames(TEST)
     out = np.zeros((len(frames), common.H, common.W), np.float16)
-    cache, t0 = (None, None), time.time()
-    for k in sorted(range(len(frames)), key=lambda k: (frames[k]["block"], frames[k]["pol"])):
-        f, power = frames[k], common.human_power(frames[k])
-        if cache[0] != (f["block"], f["pol"]):
-            cache = ((f["block"], f["pol"]), common.block_power(f["block"], f["pol"]))
-        assert np.array_equal(cache[1][:, f["antenna"]], power), "raw block does not match frame"
-        mean = (common.antenna_mean_all(cache[1]) if common.GCNN_MEAN[model] == "all"
-                else common.antenna_mean(cache[1], f["antenna"], f["id"]))
-        out[k] = np.clip(common.gcnn_logits(net, power, mean, device), -60000, 60000)
+    block, t0 = None, time.time()
+    for k in sorted(range(len(frames)), key=lambda k: frames[k]["block"]):
+        f, power = frames[k], common.frame_power(TEST, frames[k])
+        if f["block"] != block:
+            block = f["block"]
+            scorer.set_block(common.block_power_all(block))
+        assert np.array_equal(scorer.power[:, f["antenna"], :, f["pol"]], power), "raw block does not match frame"
+        out[k] = np.clip(scorer.frame(f["antenna"], f["pol"], f["id"]), -60000, 60000)
     d = OUT / "preds"
     d.mkdir(parents=True, exist_ok=True)
     np.save(d / f"{TEST}__{model}.tmp.npy", out)
@@ -125,13 +132,13 @@ def load_preds(model):
 
 
 def prepare(model):
-    frames = common.human_frames()
+    frames = common.frames(TEST)
     logits, ids = load_preds(model)
     assert list(ids) == [f["id"] for f in frames]
     pos = {k: [] for k in ("frame", "est", "type", "bin", "box")}
     negcat, boxes_tab, box_counts, gid = [], [], [], 0
     for k, f in enumerate(frames):
-        q = frame_quantities(common.human_power(f), f["boxes"])
+        q = frame_quantities(common.frame_power(TEST, f), f["boxes"])
         b = common.score_bins(logits[k])
         sel = q["box"]
         own = q["owner"][sel]
@@ -258,7 +265,7 @@ def cut(model):
         ax.set_xscale("log")
         ax.set_xlabel("Cut on the row / column excess inside the box (power / channel level − 1)", color=INK)
         _style(ax)
-    fig.suptitle(f"{model} on the human-labelled v1 frames (132 frames, 459 boxes): measured excess",
+    fig.suptitle(f"{model} on {TEST} ({len(d['frame_id'])} frames, {len(d['box_pixels'])} boxes): measured excess",
                  x=0.01, ha="left", fontsize=10.5, color=INK)
     fig.tight_layout()
     path = OUT / f"ap_vs_cut_{model}.png"
@@ -291,6 +298,34 @@ def fix(h, key, cat):
     h[r, 1:-1] -= cat[key]
     h[r, 0 if r else -1] += cat[key].sum()
     return h
+
+
+def shapley(model):
+    """Shapley split of the missing AP over the error categories of STEPS: dict(ap, keys, labels, shapley,
+    alone, pixels), shapley adding up to 1 - ap. See failure_injected_inr.shapley."""
+    d = load(model)
+    cat = categories(d)
+    keys = [k for k, _, _ in STEPS]
+    n = len(keys)
+    base = np.zeros((2, common.NBINS + 2), np.int64)
+    base[:, 1:-1] = totals(d)
+    v = {}
+    for r in range(n + 1):
+        for sub in itertools.combinations(range(n), r):
+            h = base
+            for i in sub:
+                h = fix(h, keys[i], cat)
+            v[frozenset(sub)] = common.ap_from_hist(h)
+    ap0 = v[frozenset()]
+    shap = np.zeros(n)
+    for i in range(n):
+        for sub, val in v.items():
+            if i not in sub:
+                shap[i] += factorial(len(sub)) * factorial(n - len(sub) - 1) / factorial(n) * (v[sub | {i}] - val)
+    assert abs(shap.sum() - (1 - ap0)) < 1e-9
+    return dict(ap=ap0, keys=keys, labels=[lab for _, lab, _ in STEPS], shapley=shap,
+                alone=np.array([v[frozenset([i])] - ap0 for i in range(n)]),
+                pixels=np.array([int(cat[k].sum()) for k in keys]), false_alarm=np.isin(keys, NEG_CATS))
 
 
 def decompose(model):
@@ -338,7 +373,7 @@ def decompose(model):
     a2.set_title(f"Where the missing {1 - ap0:.3f} goes", loc="left", fontsize=10, color=INK)
     for ax in (a1, a2):
         _style(ax)
-    fig.suptitle(f"{model} on the human-labelled v1 frames: the cost of each kind of error (its pixels given "
+    fig.suptitle(f"{model} on {TEST}: the cost of each kind of error (its pixels given "
                  "perfect scores)", x=0.01, ha="left", fontsize=10.5, color=INK)
     fig.tight_layout()
     path = OUT / f"ap_decomposition_{model}.png"
@@ -380,7 +415,7 @@ def gallery_build(model):
     """Saves what show() needs for the selected frames (the antenna mean needs the raw block)."""
     import json
     sel = select(model)
-    frames = common.human_frames()
+    frames = common.frames(TEST)
     logits, _ = load_preds(model)
     d = load(model)
     thr, _ = threshold_bin(totals(d))
@@ -389,11 +424,14 @@ def gallery_build(model):
     (gal / "selection.json").write_text(json.dumps(sel))
     for k in sorted(set(sel["noise_fa"] + sel["faint_missed"])):
         f = frames[k]
-        power = common.human_power(f)
+        power = common.frame_power(TEST, f)
         blk = common.block_power(f["block"], f["pol"])
         assert np.array_equal(blk[:, f["antenna"]], power)
-        mean = (common.antenna_mean_all(blk) if common.GCNN_MEAN[model] == "all"
-                else common.antenna_mean(blk, f["antenna"], f["id"]))
+        if model == "best_weights":                  # its second input: the mean of all 96 antennas
+            mean = blk.mean(axis=1, dtype=np.float32)
+        else:
+            mean = (common.antenna_mean_all(blk) if common.GCNN_MEAN[model] == "all"
+                    else common.antenna_mean(blk, f["antenna"], f["id"]))
         np.savez_compressed(gal / f"frame_{k}.npz", power=power.T, mean=mean.T.astype(np.float16),
                             logit=np.asarray(logits[k]), thr=thr, boxes=json.dumps(f["boxes"]), id=f["id"],
                             block=f["block"], antenna=f["antenna"], pol=f["pol"])
@@ -438,7 +476,7 @@ def show(model, k):
     cb.ax.axhline(FAINT, color=INK, lw=1.2)
     for x0, y0, x1, y1, _ in boxes:
         ax[0, 2].add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, ec=INK, lw=0.7))
-    ax[0, 2].set_title(f"Human boxes and their measured excess (line: {FAINT})", loc="left", fontsize=9.5)
+    ax[0, 2].set_title(f"{BOXES_BY} boxes and their measured excess (line: {FAINT})", loc="left", fontsize=9.5)
     im = ax[1, 0].imshow(G._pool(prob, "max"), cmap="Blues", vmin=0, vmax=1, **kw)
     fig.colorbar(im, ax=ax[1, 0], shrink=0.8, label="model probability (max per column)")
     ax[1, 0].set_title("Model score", loc="left", fontsize=9.5)
@@ -456,7 +494,7 @@ def show(model, k):
                     title="Error map: pixels in this frame", title_fontsize=9.5, alignment="left")
     nh = sum(t == "horizontal" for *_, t in boxes)
     fig.suptitle(f"Frame {k} (id {int(f['id'])}): block {f['block']}, antenna {int(f['antenna'])}, pol {int(f['pol'])}"
-                 f"\nhuman boxes: {len(boxes)} ({nh} horizontal, {len(boxes) - nh} vertical)",
+                 f"\n{BOXES_BY.lower()} boxes: {len(boxes)} ({nh} horizontal, {len(boxes) - nh} vertical)",
                  x=0.01, ha="left", fontsize=10, color=INK)
     return fig
 
@@ -468,7 +506,9 @@ def main():
     p.add_argument("cmd", choices=["predict", "prepare", "recall", "cut", "decompose", "gallery", "render"])
     p.add_argument("--model", default="gcnn_inj96")
     p.add_argument("--device")
+    p.add_argument("--test", default="v1_human", choices=list(common.BOXED))
     a = p.parse_args()
+    use(a.test)
     if a.cmd == "predict":
         return predict(a.model, a.device)
     if a.cmd == "render":                    # PNGs of the gallery for a quick look outside the notebook

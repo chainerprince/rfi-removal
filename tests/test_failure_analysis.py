@@ -5,6 +5,7 @@ import numpy as np
 from sklearn.metrics import average_precision_score
 
 from cs163_rfi import failure_common as common
+from cs163_rfi import failure_compare as compare
 from cs163_rfi import failure_human as human
 
 
@@ -63,6 +64,21 @@ class MeasuredExcess(unittest.TestCase):
         self.assertLess(abs(q["est"][96, 0]), 0.05)                                # an empty row in the box
         self.assertAlmostEqual(q["box_excess"][0], 0.5 / 11, delta=0.02)          # the box is mostly empty
         self.assertTrue(q["near"][94, 0] and not q["near"][90, 0])
+
+
+class BoxStatistics(unittest.TestCase):
+    def test_overlapping_boxes_are_counted_once(self):
+        boxes = [(0, 0, 10, 4, "horizontal"), (5, 0, 15, 4, "horizontal")]       # 40 + 40 pixels, 20 shared
+        self.assertEqual(compare.box_stats(boxes), dict(boxes=2, mean_box_pixels=40.0, boxed_pixels=60))
+
+    def test_a_clean_frame_has_no_boxes(self):
+        self.assertEqual(compare.box_stats([]), dict(boxes=0, mean_box_pixels=0.0, boxed_pixels=0))
+
+    def test_box_mask_uses_exclusive_upper_bounds(self):
+        m = common.box_mask(dict(boxes=[(2, 3, 5, 4, "vertical")]))           # x = time 2..4, y = channel 3
+        self.assertEqual(m.shape, (common.H, common.W))
+        self.assertEqual(int(m.sum()), 3)
+        self.assertTrue(m[3, 2] and m[3, 4] and not m[3, 5] and not m[4, 2])
 
 
 if __name__ == "__main__":

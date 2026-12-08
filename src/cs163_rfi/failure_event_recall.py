@@ -1,10 +1,10 @@
-"""Per-event recall of a Global CNN on the injected full-96 test split (what is missed, and how strong it was).
+"""Per-event recall of a model (Global CNN or best_weights) on the injected full-96 test split (what is missed, and how strong it was).
 
 Run from the repository root:
 
   python -m cs163_rfi.failure_event_recall infer --model gcnn_inj96
       GPU or CPU (CPU: about 2 minutes). Scores the 400 test frames (10 target antennas x 2 polarisations of
-      each test recording) with the model's antenna mean and writes, under results/failure_analysis/injected/,
+      each test recording) with the model's own second input (common.Scorer) and writes, under results/failure_analysis/injected/,
         logits/injected_full96_test__<model>.npy   (400, 384, 4096) float16 logits
         events/injected_full96_test__<model>.npz   per-frame [RFI, clean] score histograms ("hist"), and per
                                                    (event, frame) score-bin counts with a table of events
@@ -36,7 +36,7 @@ COLS = ["frame", "recording", "rfi_type", "antenna", "pol", "event", "family", "
 
 def infer(model, device=None):
     device = common.default_device(device)
-    net = common.load_gcnn(model, device)
+    scorer = common.Scorer(model, device)
     rows = common.rows("test")
     n_frames = sum(2 * len(r["targets"]) for r in rows)
     LOGITS.mkdir(parents=True, exist_ok=True)
@@ -47,20 +47,15 @@ def infer(model, device=None):
     k, t0 = 0, time.time()
     for row in rows:
         power, rfi, ig = common.read(row)
-        good = row["good"]
+        scorer.set_block(power, row["good"])
         events = common.events(row)
         boxes = [(max(e["t0"], 0), min(e["t0"] + e["n_t"], common.W), max(e["c0"], 0),
                   min(e["c0"] + e["n_c"], common.H)) for e in events]
         order = sorted(range(len(events)), key=lambda i: -(boxes[i][1] - boxes[i][0]) * (boxes[i][3] - boxes[i][2]))
         for q in (0, 1):
-            pq = power[..., q][:, good]
-            mean = common.antenna_mean_all(pq) if common.GCNN_MEAN[model] == "all" else None
             for a in row["targets"]:
-                if mean is None:
-                    m = common.antenna_mean(pq, good.index(a), int(row["sample_id"]) * 1000 + 2 * a + q)
-                else:
-                    m = mean
-                lg = common.gcnn_logits(net, power[:, a, :, q], m, device).astype(np.float16)    # (384, 4096)
+                fid = int(row["sample_id"]) * 1000 + 2 * a + q
+                lg = scorer.frame(a, q, fid).astype(np.float16)                                 # (384, 4096)
                 out[k] = lg
                 y, valid = common.unpack(rfi[:, a, :, q]).T, ~common.unpack(ig[:, a, :, q]).T
                 b = common.score_bins(lg)

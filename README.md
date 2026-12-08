@@ -31,7 +31,7 @@ Experiment folders contain copies of the relevant Python files, notebooks, confi
 | 9 | [Larger models and pseudo-label continuation](notebooks/week_09/weak_capacity_learning.ipynb) | Wider/deeper axial CNN/U-Net with fixed data; best-teacher versus sequential-student learning and human-only controls. |
 | 10 | [Original synthetic-to-real transfer](notebooks/week_10/synthetic_to_real.ipynb) | Original Global CNN on synthetic data and 132 real frames. |
 | 10 | [Context-controlled depth and transfer](notebooks/week_10/context_depth_transfer.ipynb) | Validation-selected 2/4/8-layer comparison and frozen-weight transfer. |
-| 10 | [Global CNN failure analysis](notebooks/week_10/combined_failure_analysis.ipynb) | Where the injection-trained Global CNN (`gcnn_inj96`) loses pixel AP on the injected test split and the human-labelled frames: recall by strength, label cuts, Shapley split of the AP gap, example frames. Retrain its weights with `sbatch slurm/train_gcnn_inj96.sh`; regenerate its results with `sbatch slurm/run_failure_analysis.sh`. |
+| 10 | [Failure analysis: human-labelled, AI-labelled and injected test sets](notebooks/week_10/combined_failure_analysis.ipynb) | `best_weights` (the AI-label grid winner, trained with the mean of all 96 antennas, bad ones included) against `gcnn_inj96` (good antennas only) on human-labelled, AI-labelled and injected frames: pixel AP, the Shapley cost of each kind of error, positive/negative pixels per test set, and human vs script boxes on the same frames. Regenerate its results with `sbatch slurm/run_failure_analysis.sh` (the earlier `gcnn_inj96`-only version is kept in `experiments/injection_to_human/`). |
 
 
 ## Run

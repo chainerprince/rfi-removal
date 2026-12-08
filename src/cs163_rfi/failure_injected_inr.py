@@ -17,7 +17,7 @@ Run from the repository root (python -m cs163_rfi.failure_injected_inr <command>
                              Clean pixels are also split three ways (negcat): injected power below the 1% cut
                              ("subcut"), otherwise within +-2 px of a labelled pixel ("near"), otherwise noise.
   decompose                  Shapley split of the missing AP over the error categories (each given perfect
-                             scores in turn).
+                             scores in turn); shapley(model) returns the numbers.
   plot                       Pooled pixel AP when only pixels with INR >= cut count as RFI and labelled pixels
                              below the cut are ignored (neither RFI nor clean); clean pixels unchanged.
 """
@@ -231,6 +231,35 @@ def fix(h, key, cat):
     h[r, 1:-1] -= cat[key]
     h[r, 0 if r else -1] += cat[key].sum()
     return h
+
+
+def shapley(model):
+    """Shapley split of the missing AP over the error categories of STEPS (see decompose): dict(ap, keys,
+    labels, shapley, alone, pixels, false_alarm), shapley adding up to 1 - ap."""
+    import itertools
+    from math import factorial
+    cat, total = categories(model)
+    keys = [k for k, _, _ in STEPS]
+    n = len(keys)
+    base = np.zeros((2, common.NBINS + 2), np.int64)
+    base[:, 1:-1] = total
+    v = {}
+    for r in range(n + 1):
+        for sub in itertools.combinations(range(n), r):
+            h = base
+            for i in sub:
+                h = fix(h, keys[i], cat)
+            v[frozenset(sub)] = common.ap_from_hist(h)
+    ap0 = v[frozenset()]
+    shap = np.zeros(n)
+    for i in range(n):
+        for sub, val in v.items():
+            if i not in sub:
+                shap[i] += factorial(len(sub)) * factorial(n - len(sub) - 1) / factorial(n) * (v[sub | {i}] - val)
+    assert abs(shap.sum() - (1 - ap0)) < 1e-9
+    return dict(ap=ap0, keys=keys, labels=[lab for _, lab, _ in STEPS], shapley=shap,
+                alone=np.array([v[frozenset([i])] - ap0 for i in range(n)]),
+                pixels=np.array([int(cat[k].sum()) for k in keys]), false_alarm=np.isin(keys, NEG_CATS))
 
 
 def decompose(model):
