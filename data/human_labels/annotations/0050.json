@@ -1,0 +1,22 @@
+{
+  "filename": "0050.png",
+  "frame_id": 50,
+  "annotator": "selina",
+  "decision": "rfi",
+  "width": 4096,
+  "height": 384,
+  "boxes": [
+    [
+      0.6872082166199813,
+      1.2364864864864864,
+      4096,
+      33.75760135135135
+    ]
+  ],
+  "coordinate_system": "xyxy; top-left origin; pixel centres inside; upper bounds exclusive",
+  "block_id": "260723zmtr_sb10_b01",
+  "antenna": 52,
+  "pol": 0,
+  "utc": "2026-07-23T13:51:07+00:00",
+  "image_sha256": "55fd16d01bf1ec47f4647211c90d5ba8a7fcbc5db02633328c0c7d49a79cbe40"
+}

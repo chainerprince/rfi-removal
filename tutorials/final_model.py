@@ -17,8 +17,8 @@ import numpy as np
 import torch
 from sklearn.metrics import average_precision_score
 
-from cs163_rfi.final_model import (BINS, CUT_BIN, SOURCE_SHA256, load_model,
-                                 predict, prepare_features, raw_features, sha256)
+from cs163_rfi.final_model import (BINS, load_model,
+                                 predict, prepare_features, raw_features, sha256, frame_digest, cohort_digest)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -80,9 +80,9 @@ def run_predict(args, model):
     logits, probabilities, masks = predict(model, features, args.device)
     np.savez_compressed(args.output/'prediction.npz', logits=logits, probability=probabilities, mask=masks)
     figure(local, probabilities, masks, args.output/'prediction.png', truth, valid)
-    write_json(args.output/'prediction.json', dict(source_checkpoint_sha256=SOURCE_SHA256,
+    write_json(args.output/'prediction.json', dict(source_checkpoint_sha256=args.source_sha256,
         input_order=['local B', 'local A', 'mean B', 'mean A'], normalization=normalization,
-        cut_bin=CUT_BIN, feeds=['B', 'A'], shape=list(probabilities.shape)))
+        cut_bin=model.cut_bin, feeds=['B', 'A'], shape=list(probabilities.shape)))
 
 
 def unpack(path):
@@ -103,7 +103,7 @@ def evaluate(args, model):
     positive = np.zeros(BINS, np.int64); negative = positive.copy(); counts = np.zeros(4, np.int64)
     # Optional exact AP needs several GiB of RAM for a full 132-frame sort.
     with tempfile.TemporaryDirectory(prefix='rfi-evaluation-') as temporary:
-        score_chunks = []; target_chunks = []
+        score_chunks = []; target_chunks = []; fingerprints = []
         for i, row in enumerate(rows):
             paths = {k: (root/row[k]).resolve() for k in ('input', 'mask')}
             for k, path in paths.items():
@@ -112,6 +112,7 @@ def evaluate(args, model):
             x = np.load(paths['input'], allow_pickle=False)
             if x.shape != (4, 4096, 384): raise ValueError('Expected native normalized four-channel features.')
             y, valid = unpack(paths['mask'])
+            fingerprints.append((row['key'], frame_digest(x, y, valid)))
             logits, probability, mask = predict(model, x, args.device)
             q = np.floor(probability.astype(np.float64)*(BINS-1)).astype(np.int64)
             positive += np.bincount(q[valid & y], minlength=BINS)
@@ -133,10 +134,10 @@ def evaluate(args, model):
         precision = np.divide(tp, tp+fp, out=np.zeros(BINS, float), where=tp+fp > 0)
         recall = tp/positives if positives else np.zeros(BINS)
         ap = float(np.dot(positive[::-1], precision)/positives) if positives else 0.
-        report = dict(source_checkpoint_sha256=SOURCE_SHA256, protocol_sha256=sha256(args.protocol),
+        report = dict(source_checkpoint_sha256=args.source_sha256, protocol_sha256=sha256(args.protocol),
             split=args.split, images=len(rows), positive_pixels=positives,
             valid_pixels=int(positive.sum()+negative.sum()), pixel_ap_65536_bins=ap,
-            threshold_metrics=metrics(counts), cut_bin=CUT_BIN)
+            threshold_metrics=metrics(counts), cut_bin=model.cut_bin)
         if args.exact_ap:
             scores = np.concatenate([np.load(p) for p in score_chunks])
             labels = np.concatenate([np.load(p) for p in target_chunks])
@@ -144,7 +145,7 @@ def evaluate(args, model):
         if args.verify_reference:
             metadata = json.loads(args.checkpoint.with_suffix('.json').read_text())
             expected = metadata['human_reference']
-            if (args.split != 'human_test' or report['protocol_sha256'] != expected['protocol_sha256']
+            if (args.split != 'human_test' or cohort_digest(fingerprints) != expected['cohort_sha256']
                 or report['images'] != 132 or report['positive_pixels'] != 3713447
                 or report['valid_pixels'] != 207618048 or abs(ap-expected['pixel_ap_65536_bins']) > 1e-5):
                 raise ValueError('The frozen human-cohort result did not reproduce; see inputs/runtime.')
@@ -176,7 +177,9 @@ def evaluate(args, model):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--checkpoint', type=Path, default=ROOT/'models/final_cnn.pt')
+    parser.add_argument('--retrained', action='store_true', help='Use a locally retrained inference bundle, not the frozen published model.')
     parser.add_argument('--device', default='cpu', help='cpu or cuda; CPU is portable, CUDA is faster.')
+    parser.add_argument('--threads', type=int, default=1, help='CPU worker threads (positive integer).')
     parser.add_argument('--output', type=Path, required=True, help='New folder for metrics and figures.')
     sub = parser.add_subparsers(dest='command', required=True)
     prediction = sub.add_parser('predict', help='Run a raw block or a prepared power pair and save a figure.')
@@ -189,8 +192,12 @@ def main():
     evaluation.add_argument('--verify-reference', action='store_true')
     evaluation.add_argument('--exact-ap', action='store_true', help='Also sort all unrounded logits; full-cohort RAM can exceed 8 GiB.')
     args = parser.parse_args()
-    model, _ = load_model(args.checkpoint, args.device)
-    torch.set_num_threads(1)
+    if args.threads < 1: parser.error('--threads must be positive')
+    if args.retrained and args.command == 'evaluate' and args.verify_reference:
+        parser.error('--verify-reference applies only to the frozen published model')
+    model, metadata = load_model(args.checkpoint, args.device, require_original=not args.retrained)
+    args.source_sha256 = metadata['source_checkpoint_sha256']
+    torch.set_num_threads(args.threads)
     if args.device.startswith('cuda'):
         torch.backends.cudnn.benchmark = False; torch.backends.cudnn.deterministic = True
         torch.backends.cudnn.allow_tf32 = False; torch.backends.cuda.matmul.allow_tf32 = False

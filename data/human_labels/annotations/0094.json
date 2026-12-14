@@ -1,0 +1,15 @@
+{
+  "filename": "0094.png",
+  "frame_id": 94,
+  "annotator": "pmuteget",
+  "decision": "uncertain",
+  "width": 4096,
+  "height": 384,
+  "boxes": [],
+  "coordinate_system": "xyxy; top-left origin; pixel centres inside; upper bounds exclusive",
+  "block_id": "260723zmtr_sb07_b18",
+  "antenna": 16,
+  "pol": 0,
+  "utc": "2026-07-23T13:51:07+00:00",
+  "image_sha256": "db253e0159f2cbafda5810d8048e63bf068cc59682ab737691520d0afa72ef29"
+}

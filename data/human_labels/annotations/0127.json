@@ -1,0 +1,15 @@
+{
+  "filename": "0127.png",
+  "frame_id": 127,
+  "annotator": "Lei",
+  "decision": "clean",
+  "width": 4096,
+  "height": 384,
+  "boxes": [],
+  "coordinate_system": "xyxy; top-left origin; pixel centres inside; upper bounds exclusive",
+  "block_id": "260904pjao_sb14_b08",
+  "antenna": 71,
+  "pol": 1,
+  "utc": "2026-09-04T04:40:08+00:00",
+  "image_sha256": "67e871b52689f96b82c189559dee52f57083947d0e365959f47d039fafd6bf1a"
+}

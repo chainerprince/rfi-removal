@@ -1,4 +1,5 @@
 /data/*
+!/data/human_labels/
 /logs/*
 !/logs/.gitkeep
 /executed_notebooks/

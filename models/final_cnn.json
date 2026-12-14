@@ -31,7 +31,8 @@
     "binary_mask_pixel_ap": 0.29522893094244507,
     "precision": 0.4727049246889517,
     "recall": 0.609787617811699,
-    "f1": 0.5325664586807278
+    "f1": 0.5325664586807278,
+    "cohort_sha256": "92aa8f7cfa8969708eb3331963a63e77365c74c292d56acab912b82c5b4abc46"
   },
   "statistical_baselines": {
     "SK": {

@@ -55,20 +55,23 @@ python tutorials/final_model.py --output results/tutorial_power \
 
 ## 3. Reproduce the frozen 132-frame human benchmark
 
-The private data stay on HPC. The original evaluation protocol is:
-
-```text
-/resnick/scratch/xxie3/rfi-ai-grid-v3-20261128/data/protocol.json
-```
-
-Use a compute allocation with access to that cache, install this checkout, and run:
+Human boxes and the frozen frame list are included in
+[`data/human_labels`](../data/human_labels/README.md). Place the supplied raw
+`.raw.npy` blocks under `data/unlabelled-v1/` (or symlink that directory to your
+own dataset location). Generate the normalized evaluation inputs locally:
 
 ```bash
-python tutorials/final_model.py --device cuda --output results/tutorial_human \
-  evaluate \
-  --protocol /resnick/scratch/xxie3/rfi-ai-grid-v3-20261128/data/protocol.json \
+python scripts/prepare_model_data.py
+python tutorials/final_model.py --device cpu --output results/tutorial_human \
+  evaluate --protocol data/model_cache/protocol.json \
   --split human_test --verify-reference
 ```
+
+Use `--device cuda` for GPU inference. The preparation script verifies every
+rebuilt human input and mask against the frozen array fingerprint. It accepts
+`--raw-root`, `--labels` and `--output` for external storage. No HPC username,
+private scratch directory or original cache is required. The generated native
+human cache needs approximately 3.4 GB; it is ignored by Git.
 
 This checks every input/mask checksum, the frozen cohort identity and the
 reported metrics. It evaluates **132 frames, 207,618,048 pixels and 3,713,447
@@ -89,8 +92,7 @@ different evaluations of the same checkpoint, not different models.
 
 For the unrounded-logit AP used in the full-score benchmark (approximately
 0.507658), add `--exact-ap`. The full-cohort CPU sort can require more than
-8 GiB of RAM and about 1 GiB of temporary disk; use an appropriately sized HPC
-allocation. Temporary score files are removed on completion.
+8 GiB of RAM and about 1 GiB of temporary disk; use a machine with sufficient memory. Temporary score files are removed on completion.
 
 Outputs include:
 
@@ -113,3 +115,8 @@ synthetic-context ablation, runtime and pseudo-label experiment implementations;
 those use separate checkpoints and result bundles. This tutorial does not
 substitute this real-data model for the synthetic runtime model or recreate
 unrelated experiments from recorded numbers.
+
+For retraining commands, see [the main README](../README.md#human-labels-automated-labels-and-retraining).
+The resulting `inference.pt` includes its newly calibrated validation cutoff;
+use `--checkpoint results/retrain/inference.pt --retrained` for that model.
+The frozen published model remains the default.

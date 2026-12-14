@@ -1,0 +1,28 @@
+{
+  "filename": "0022.png",
+  "frame_id": 22,
+  "annotator": "selina",
+  "decision": "rfi",
+  "width": 4096,
+  "height": 384,
+  "boxes": [
+    [
+      5.004668534080299,
+      261.2533783783784,
+      4096,
+      277.6317567567567
+    ],
+    [
+      1.9869281045751634,
+      151.92314189189187,
+      4096,
+      156.83868243243242
+    ]
+  ],
+  "coordinate_system": "xyxy; top-left origin; pixel centres inside; upper bounds exclusive",
+  "block_id": "261014kslg_sb06_b08",
+  "antenna": 79,
+  "pol": 0,
+  "utc": "2026-10-14T01:58:07+00:00",
+  "image_sha256": "a9566bbcfa5449431c97c1a3b6ab2b5069ecd7d7a526bfe08bee7dcb193de4a2"
+}

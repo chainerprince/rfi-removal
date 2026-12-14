@@ -85,7 +85,7 @@
     "gpu_memory_runtime_and_storage_estimate_accepted"
   ],
   "data": {
-    "ai_label_root": "/resnick/groups/mlprojects/rfi-removal-project/cs163-rfi-dsa110-v2.0/data/unlabelled-200-v3/python-annotated",
+    "ai_label_root": "data/automated_labels",
     "train_validation_ratio": [
       0.8,
       0.2

@@ -23,21 +23,24 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def load_model(checkpoint, device='cpu'):
+def load_model(checkpoint, device='cpu', *, require_original=True):
     """Load the small inference-only bundle, checking its adjacent manifest."""
     checkpoint = Path(checkpoint)
     manifest = json.loads(checkpoint.with_suffix('.json').read_text())
     if manifest['checkpoint_sha256'] != sha256(checkpoint):
         raise ValueError('Checkpoint checksum differs from its manifest.')
-    if manifest['source_checkpoint_sha256'] != SOURCE_SHA256:
+    if require_original and manifest['source_checkpoint_sha256'] != SOURCE_SHA256:
         raise ValueError('This is not the final real-data checkpoint.')
     state = torch.load(checkpoint, map_location='cpu', weights_only=True)
-    if state['config'] != CONFIG or state['cut_bin'] != CUT_BIN:
+    if state['config'] != CONFIG or not 0 <= state['cut_bin'] <= BINS:
+        raise ValueError('Invalid selected architecture or cutoff.')
+    if require_original and state['cut_bin'] != CUT_BIN:
         raise ValueError('Final architecture or validation cutoff differs.')
     model = CapacitySegmentationModel(**CONFIG)
     model.load_state_dict(state['model'], strict=True)
     if sum(p.numel() for p in model.parameters()) != 242053:
         raise ValueError('Unexpected model parameter count.')
+    model.cut_bin = int(state['cut_bin'])
     return model.to(device).eval(), manifest
 
 
@@ -86,4 +89,16 @@ def predict(model, features, device='cpu'):
         raise ValueError('Invalid model output.')
     probability = logits.sigmoid().cpu().numpy()
     bins = np.floor(probability.astype(np.float64) * (BINS-1)).astype(np.int64)
-    return logits.cpu().numpy(), probability, bins >= CUT_BIN
+    return logits.cpu().numpy(), probability, bins >= getattr(model, "cut_bin", CUT_BIN)
+
+
+def frame_digest(features, target, valid):
+    """Container-independent fingerprint for native features and packed masks."""
+    digest = hashlib.sha256(np.asarray(features, dtype='<f4').tobytes())
+    for array in (target, valid):
+        digest.update(np.packbits(array, axis=-1).tobytes())
+    return digest.hexdigest()
+
+
+def cohort_digest(entries):
+    return hashlib.sha256(json.dumps(sorted(entries), separators=(',', ':')).encode()).hexdigest()

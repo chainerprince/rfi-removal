@@ -31,15 +31,20 @@ def _setting(key):
 
 _ENV = _read_env(ENV_FILE)
 NAME = _setting("RFI_NAME")
-DATA_DIR = Path(_setting("RFI_DATA_DIR")).expanduser()
-CHECKPOINTS_ROOT = Path(_setting("RFI_CHECKPOINTS_ROOT")).expanduser()
+def _project_path(value):
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else REPO_ROOT / path
+
+
+DATA_DIR = _project_path(_setting("RFI_DATA_DIR"))
+CHECKPOINTS_ROOT = _project_path(_setting("RFI_CHECKPOINTS_ROOT"))
 CHECKPOINT_DIR = CHECKPOINTS_ROOT / NAME  # your .pt files; mirrors the layout of results/
 RESULTS_DIR = REPO_ROOT / "results"  # generated local metrics and plots; ignored by Git
 
 
 def _optional_path(key):
     value = os.environ.get(key) or _ENV.get(key)
-    return Path(value).expanduser() if value else None
+    return _project_path(value) if value else None
 
 
 UNLABELLED_DIR = _optional_path("RFI_UNLABELLED_DIR")

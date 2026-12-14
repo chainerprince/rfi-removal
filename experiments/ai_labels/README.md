@@ -25,4 +25,4 @@ The eight candidates vary skips off/on, width 8/16 and convolutions per block 2/
 
 Screen all eight for ten epochs, continue the top two under the frozen budget, then freeze the validation-selected winner before human evaluation. Follow the full protocol for audit, preparation, GPU pilot and resumable job orchestration.
 
-The implementation and configuration are available. Labels, prepared data, completed result bundles and checkpoints are external; completed results were unavailable in the local review on 2026-12-03. This index does not identify a verified winning architecture.
+The validation-selected CNN 16/4 and its verified weights are included in `models/`. See the [final-model tutorial](../../tutorials/README.md), [human labels](../../data/human_labels/README.md), and the retraining section of the main README. Raw data and generated caches remain external to Git.

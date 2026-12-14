@@ -495,8 +495,8 @@
     {
       "source": "configs/ai_label_grid.json",
       "copy": "experiments/ai_labels/configs/ai_label_grid.json",
-      "sha256": "ac24bc6c6b289109fd7dbc7ecae5039fcea2663e33c05279269eff2a5842126d",
-      "copy_sha256": "ac24bc6c6b289109fd7dbc7ecae5039fcea2663e33c05279269eff2a5842126d"
+      "sha256": "484068429c86d51c37bed3906e3904dad568dbc37ead57e836163fb9549a4b2c",
+      "copy_sha256": "484068429c86d51c37bed3906e3904dad568dbc37ead57e836163fb9549a4b2c"
     },
     {
       "source": "src/cs163_rfi/failure_common.py",

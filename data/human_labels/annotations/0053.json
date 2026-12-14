@@ -1,0 +1,22 @@
+{
+  "filename": "0053.png",
+  "frame_id": 53,
+  "annotator": "pmuteget",
+  "decision": "rfi",
+  "width": 4096,
+  "height": 384,
+  "boxes": [
+    [
+      2850.5412406271303,
+      157.74107142857144,
+      4027.6700749829583,
+      183.98035714285714
+    ]
+  ],
+  "coordinate_system": "xyxy; top-left origin; pixel centres inside; upper bounds exclusive",
+  "block_id": "260913socx_sb14_b21",
+  "antenna": 20,
+  "pol": 0,
+  "utc": "2026-09-13T00:45:40+00:00",
+  "image_sha256": "388073617f92a1df4e8588e737a86caf92db5534e373f6cbb20caf57a0fd88ad"
+}

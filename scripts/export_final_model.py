@@ -8,7 +8,7 @@ import torch
 from cs163_rfi.final_model import CONFIG, CUT_BIN, SOURCE_SHA256, sha256
 
 
-def export(source, output, baseline_report, final_result, human_result, reference_comparison):
+def export(source, output, baseline_report, final_result, human_result, reference_comparison, human_benchmark=None):
     if sha256(source) != SOURCE_SHA256:
         raise ValueError('Source is not the frozen validation-selected real-data model.')
     # This historical training checkpoint contains optimizer/runtime metadata.
@@ -35,6 +35,10 @@ def export(source, output, baseline_report, final_result, human_result, referenc
     weights = {key: value.detach().cpu().clone() for key, value in state['model'].items()}
     torch.save(dict(config=CONFIG, cut_bin=CUT_BIN, model=weights), output)
     reference = baseline['results']['cnn']['pooled']
+    human_benchmark = human_benchmark or Path(__file__).resolve().parents[1]/'data/human_labels/benchmark.json'
+    benchmark = json.loads(Path(human_benchmark).read_text())
+    if benchmark['original_protocol_sha256'] != human['identity']['protocol_sha256']:
+        raise ValueError('Published human cohort differs from the historical evaluation.')
     baseline_names = {'SK': 'sk', 'Bandpass': 'bandpass', 'SK + BP': 'sk_bp',
                       'SK + BP + ST': 'sk_bp_st'}
     metadata = dict(model='Global CNN 16/4', parameters=242053, config=CONFIG,
@@ -45,6 +49,7 @@ def export(source, output, baseline_report, final_result, human_result, referenc
         cut_bin=CUT_BIN, probability_bins=65536, training_source='Automated boxes on measured DSA-110 data',
         selected_by='Automated validation AP; no human-test model selection',
         human_reference=dict(protocol_sha256=human['identity']['protocol_sha256'],
+            cohort_sha256=benchmark['cohort_sha256'],
             pixel_ap_65536_bins=human['pooled']['pixel_ap'],
             pixel_ap_exact_logits=baseline['cnn_full_score_pixel_ap'],
             binary_mask_pixel_ap=reference['pixel_ap'],
@@ -62,6 +67,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('source', 'output', 'baseline-report', 'final-result', 'human-result', 'reference-comparison'):
         parser.add_argument('--'+name, type=Path, required=True)
+    parser.add_argument('--human-benchmark', type=Path)
     args = parser.parse_args()
     export(args.source, args.output, args.baseline_report, args.final_result, args.human_result,
-           args.reference_comparison)
+           args.reference_comparison, args.human_benchmark)

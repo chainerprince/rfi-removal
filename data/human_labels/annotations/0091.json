@@ -1,0 +1,15 @@
+{
+  "filename": "0091.png",
+  "frame_id": 91,
+  "annotator": "pmuteget",
+  "decision": "clean",
+  "width": 4096,
+  "height": 384,
+  "boxes": [],
+  "coordinate_system": "xyxy; top-left origin; pixel centres inside; upper bounds exclusive",
+  "block_id": "260830ihvx_sb01_b07",
+  "antenna": 69,
+  "pol": 1,
+  "utc": "2026-08-30T16:54:46+00:00",
+  "image_sha256": "4fdbdf7f866c5951c2c7d558b032a94b6ea14eb4949c2caa33a4d513ed9b6a2b"
+}

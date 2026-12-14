@@ -67,6 +67,46 @@ The verified protocol preserves the original ten physical target antennas in eac
 
 For controlled injection training, use `controlled_injection_data.py` and `controlled_injection.py` as described in [the full-array procedure](docs/context_depth_followup.md#controlled-full-array-correction). The 96 stored antennas provide context; the original ten target antennas per recording remain fixed. Selecting every stored antenna as a training target would create a larger experiment. The older local-only scaling study keeps its original inputs.
 
+## Human labels, automated labels and retraining
+
+- [Human labels](data/human_labels/README.md): all 134 completed annotations,
+  including two uncertain frames; `benchmark.json` identifies the frozen 132.
+  Original names such as `0001.png` are preserved in `boxes.json` and the index.
+- Generate the Claude-assisted deterministic labels with
+  `python scripts/annotate_rfi-v1.py --input-dir data/unlabelled-200-v3/frames --output-dir data/automated_labels`.
+  It runs locally and does not call a language-model API.
+- Prepare training/validation data and the reserved human benchmark:
+
+  ```bash
+  python scripts/prepare_model_data.py --output data/training_cache \
+    --automated-frames data/unlabelled-200-v3/manifest.json \
+    --automated-boxes data/automated_labels/boxes.json
+  python scripts/retrain_final_model.py --device cuda
+  ```
+
+The supplied raw blocks belong in `data/unlabelled-v1/`; no raw recordings or
+PNG images are included in Git. The script checks source-event isolation,
+uses date-grouped training/validation splits, and retains all-96-antenna context.
+Retraining uses masked BCE and Adam at 0.0003, ten screening epochs followed by
+validation-stopped continuation (20–60 total epochs; patience ten). It retrains
+the selected architecture, not the eight-model search; human labels are never
+used for training or selection. Weights and histories go to `results/retrain/`; `inference.pt` and its manifest
+contain the new validation-selected model and cutoff. To run it:
+
+```bash
+python tutorials/final_model.py --checkpoint results/retrain/inference.pt \
+  --retrained --output results/retrained_frame \
+  predict --raw data/unlabelled-v1/BLOCK.raw.npy --antenna 20
+```
+
+Run training in a GPU compute allocation on HPC. Use a new `--output` for an independent run. Dataset provenance and hardware can
+change a newly trained model's scores; the bundled weights reproduce the frozen
+reported result. See [the tutorial](tutorials/README.md) for that verification.
+
+Default paths are relative to this checkout. Larger external datasets can be
+symlinked into `data/` or supplied through CLI arguments or `.env`; relative
+`.env` paths resolve from the repository root.
+
 ## Implementation
 
 | Module | Purpose |

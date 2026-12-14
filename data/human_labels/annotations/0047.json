@@ -1,0 +1,15 @@
+{
+  "filename": "0047.png",
+  "frame_id": 47,
+  "annotator": "selina",
+  "decision": "clean",
+  "width": 4096,
+  "height": 384,
+  "boxes": [],
+  "coordinate_system": "xyxy; top-left origin; pixel centres inside; upper bounds exclusive",
+  "block_id": "260824cqku_sb14_b09",
+  "antenna": 47,
+  "pol": 0,
+  "utc": "2026-08-24T12:09:31+00:00",
+  "image_sha256": "469a53bdb33e01a31247e8f08181d5b248b1255cab2206be1a9a57603aceddee"
+}
