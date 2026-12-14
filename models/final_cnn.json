@@ -1,0 +1,96 @@
+{
+  "model": "Global CNN 16/4",
+  "parameters": 242053,
+  "config": {
+    "use_skips": false,
+    "base": 16,
+    "convolutions_per_block": 4
+  },
+  "checkpoint_sha256": "2d5cf1ed7cf0c3ff24d963d8cf4f7139500dfb64638c118798970b1aba9bfcb3",
+  "source_checkpoint_sha256": "c20291d30f6e45c018bd815471a6d8823be56973e1e2869296deb1bb5974f26b",
+  "inputs": [
+    "local B",
+    "local A",
+    "96-antenna mean B",
+    "96-antenna mean A"
+  ],
+  "outputs": [
+    "local B logits",
+    "local A logits"
+  ],
+  "context_antennas": 96,
+  "normalization": "Independent median/IQR per input image; scale=max(IQR/1.3489795003921634,1)",
+  "cut_bin": 2654,
+  "probability_bins": 65536,
+  "training_source": "Automated boxes on measured DSA-110 data",
+  "selected_by": "Automated validation AP; no human-test model selection",
+  "human_reference": {
+    "protocol_sha256": "2164ccf88bdee28bd1a5afd52e7a883da4cb7f067c1c755efb4c1ddd2a084c25",
+    "pixel_ap_65536_bins": 0.5045852468010005,
+    "pixel_ap_exact_logits": 0.507658457782225,
+    "binary_mask_pixel_ap": 0.29522893094244507,
+    "precision": 0.4727049246889517,
+    "recall": 0.609787617811699,
+    "f1": 0.5325664586807278
+  },
+  "statistical_baselines": {
+    "SK": {
+      "pixel_ap": 0.05961050100477712,
+      "precision": 0.11639698464496817,
+      "recall": 0.42355202592093005,
+      "f1": 0.18261049726082165
+    },
+    "Bandpass": {
+      "pixel_ap": 0.18780250569203155,
+      "precision": 0.4520209245621019,
+      "recall": 0.39139107142232,
+      "f1": 0.41952676701775643
+    },
+    "SK + BP": {
+      "pixel_ap": 0.10647461147546824,
+      "precision": 0.15734749882599045,
+      "recall": 0.6352192450841496,
+      "f1": 0.2522189082196892
+    },
+    "SK + BP + ST": {
+      "pixel_ap": 0.13556404706623437,
+      "precision": 0.15761918336472958,
+      "recall": 0.8421625513976637,
+      "f1": 0.2655399053538498
+    }
+  },
+  "archived_model_results": {
+    "train": {
+      "pixel_ap": 0.8100139487886594,
+      "bce": 0.011636832656055656,
+      "negative_bce": 0.003011694779593446,
+      "positive_bce": 1.1267895377758295,
+      "positive_pixels": 1931509,
+      "negative_pixels": 249726731,
+      "predicted_positive_fraction": 0.004882033665974935,
+      "per_feed_pixel_ap": [
+        0.8425010443920289,
+        0.7871193638932803
+      ]
+    },
+    "validation": {
+      "pixel_ap": 0.7308195605397166,
+      "bce": 0.002296548965750844,
+      "negative_bce": 0.0004678222467457258,
+      "positive_bce": 1.8154786581270212,
+      "positive_pixels": 63390,
+      "negative_pixels": 62851170,
+      "predicted_positive_fraction": 0.0003017584482828776,
+      "per_feed_pixel_ap": [
+        0.17606698127874962,
+        0.9222770395301216
+      ]
+    }
+  },
+  "provenance": {
+    "baseline_report": "f5858cc162588a6b8d866af039c0cbbe07a742e2bf8a7f40390741bcfd69535b",
+    "final_result": "1724d4495d33ec52af4f42167684377e57b416f875e38bc384717cf43e9f13ec",
+    "human_result": "49e212ce3b539c5a7840963a4cc6bf4b1fe6b5d9a2c60657df0cb294f051ee4e",
+    "reference_comparison": "49a0f35c1c0ad25b0e0fcc1619bb7877b02975c464c05012eeee4c7acba6d83e"
+  }
+}

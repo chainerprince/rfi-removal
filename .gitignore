@@ -3,6 +3,8 @@
 !/logs/.gitkeep
 /executed_notebooks/
 *.pt
+!/models/final_cnn.pt
+/.venv/
 __pycache__/
 *.egg-info/
 /.conda/

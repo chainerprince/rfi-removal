@@ -2,6 +2,10 @@
 
 Detect interference in native time × frequency power images. Start with the [project directions](experiments/README.md) to find the implementation, configuration and launchers for each line of work.
 
+For the final real-data model, start with the [runnable tutorial](tutorials/README.md).
+It includes the compact trained checkpoint, native-input inference, visualizations
+and verification of the frozen 132-frame human benchmark.
+
 | Direction | Scope |
 | --- | --- |
 | [Synthetic](experiments/synthetic/README.md) | Original synthetic Global CNN with axial pooling and antenna-mean context. |
@@ -38,7 +42,7 @@ Experiment folders contain copies of the relevant Python files, notebooks, confi
 
 Run `bash setup.sh`, configure `.env` using [.env.example](.env.example), activate `conda activate ./.conda`, and open a weekly notebook with that kernel. See [notebook setup](notebooks/README.md) for Colab and [CONTRIBUTING.md](CONTRIBUTING.md) for HPC jobs.
 
-The repository contains implementation and output-free notebooks. Datasets, weights, experiment outputs and executed notebooks are stored separately. Generated metrics and figures go to the ignored local `results/` directory. Notebooks that review saved runs require the corresponding private result bundle; those bundles are not included in a fresh clone. Figures are presented in the team's presentation outline.
+The repository contains implementation and output-free notebooks. Datasets, training checkpoints, experiment outputs and executed notebooks are stored separately. The compact final inference checkpoint and manifest are included in `models/` for the tutorial. Generated metrics and figures go to the ignored local `results/` directory. Notebooks that review saved runs require the corresponding private result bundle; those bundles are not included in a fresh clone. Figures are presented in the team's presentation outline.
 
 ## Datasets and models
 

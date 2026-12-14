@@ -88,7 +88,9 @@ job has run them).
 ### Results vs. checkpoints
 
 Metrics, plots and training history go in the ignored local `results/` directory. Keep durable copies in private project storage; do not commit them.
-Checkpoints (`*.pt`) are too big for git, so they go in your checkpoint folder
+Training checkpoints (`*.pt`) stay outside Git. The compact, inference-only
+`models/final_cnn.pt` and its manifest are the documented exception for the
+final-model tutorial. Other checkpoints go in your checkpoint folder
 instead, at the same relative path. For example, the checkpoint for
 `results/runs/<grid>/<trial>/` is
 `model_checkpoints/<RFI_NAME>/runs/<grid>/<trial>/best.pt`.
@@ -115,7 +117,8 @@ change what you need to.
 **Do commit:** implementation, output-free notebooks, environment definitions and concise usage documentation.
 
 **Don't commit:** `.env`, `.conda/`, `logs/`, `results/`, `executed_notebooks/`, datasets or model
-checkpoints (`*.pt`). `.gitignore` already skips these. Run `git status` before
+training checkpoints (`*.pt`). The verified compact `models/final_cnn.pt` is the
+sole checkpoint exception. `.gitignore` skips other checkpoints. Run `git status` before
 every commit to make sure. Clear notebook outputs and execution counts before staging. Saved-result review cells require the corresponding external result bundle; a fresh checkout does not include it.
 
 Pull before you start working. Make your changes on a branch and open a pull
